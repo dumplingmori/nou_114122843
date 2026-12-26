@@ -156,13 +156,7 @@
     <div id="hub-stage" class="warm-grade-overlay">
       <div id="hub-canvas-wrap"></div>
       <div id="hub-labels-layer"></div>
-      <div class="hub-island-dock">
-        <a class="clay-btn" href="01-stamp.html">📒 01 集點卡</a>
-        <a class="clay-btn pink" href="02-gift.html">🎁 02 禮物屋</a>
-        <a class="clay-btn mint" href="03-farm.html">🥕 03 蔬果樂園</a>
-        <a class="clay-btn sky" href="04-cats.html">🐱 04 貓咪冒險屋</a>
-        <a class="clay-btn gold" href="05-puzzle.html">🧩 05 拼圖魔法屋</a>
-      </div>
+      <div id="hub-island-dock" class="hub-island-dock"></div>
     </div>
   </main>
 
@@ -175,7 +169,7 @@
       <div class="flex items-center gap-2.5">
         <button class="clay-btn" onclick="closeAdmin()">← 回夢幻島</button>
         <span class="text-base sm:text-lg font-black">家長管理中心</span>
-        <span class="mini-badge">PIN 1234</span>
+        <span class="mini-badge" id="admin-pin-hint">PIN 保護中</span>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button class="clay-btn sky" onclick="resetLightingExposure()">暖調重置 (0.66)</button>
@@ -199,7 +193,7 @@
         <div class="clay-tile grid grid-cols-2 gap-1.5">
           <button class="clay-btn admin-tab active" data-tab="approvals" onclick="switchAdminTab('approvals')">待審核</button>
           <button class="clay-btn admin-tab" data-tab="ledger" onclick="switchAdminTab('ledger')">星星記帳本</button>
-          <button class="clay-btn admin-tab" data-tab="settings" onclick="switchAdminTab('settings')">任務與商品</button>
+          <button class="clay-btn admin-tab" data-tab="settings" onclick="switchAdminTab('settings')">任務與 PIN</button>
           <button class="clay-btn admin-tab" data-tab="layout" onclick="switchAdminTab('layout')">島嶼佈置</button>
         </div>
         <div id="admin-tab-body" class="flex flex-col gap-2.5"></div>
@@ -212,7 +206,7 @@
     <div class="clay-card p-6 w-full max-w-sm text-center">
       <div class="text-3xl mb-2">🔒</div>
       <h3 class="text-lg font-black mb-1">家長 PIN 驗證</h3>
-      <p class="text-xs font-bold text-[#755f8c] mb-4">請輸入 4 位數管理密碼（預設：1234）</p>
+      <p class="text-xs font-bold text-[#755f8c] mb-4">請輸入 4 位數管理密碼（未修改前預設為 1234）</p>
       <input id="pin-input" type="password" maxlength="4" inputmode="numeric" placeholder="••••"
         class="w-full text-center text-2xl tracking-[0.6em] font-black py-2.5 px-4 rounded-2xl border-2 border-purple-200 bg-white mb-3 focus:outline-none focus:border-purple-500"
         onkeydown="if(event.key==='Enter')verifyPin()" />
@@ -226,24 +220,22 @@
 
   <script>
     const STORAGE_KEY = 'lexis_magical_island_v5_state';
-    const ADMIN_PIN = '1234';
+    const DEFAULT_PIN = '1234';
     const DEFAULT_BANNER = { line1: "Lexi's", line2: "Magical Island", x: 0, y: 0.45, z: 8.6 };
     const ISLAND_DEFS = [
-      { id: 'checkins', num: '01', href: '01-stamp.html', label: '01 乖寶寶魔法集點卡', short: '乖寶寶魔法集點卡', x: -10.6, y: 3.4, z: -4.2, scale: 1.0, color: '#f2c8d8', visible: true, labelOffset: { x: 0, y: 0, z: 0 } },
-      { id: 'rewards', num: '02', href: '02-gift.html', label: '02 夢幻禮物屋', short: '夢幻禮物屋', x: 11.2, y: 3.1, z: -3.6, scale: 1.0, color: '#f6d8c0', visible: true, labelOffset: { x: 0, y: 0, z: 0 } },
-      { id: 'garden', num: '03', href: '03-farm.html', label: '03 蔬果魔法樂園', short: '蔬果魔法樂園', x: -14.2, y: -0.6, z: 3.6, scale: 0.98, color: '#9bc68a', visible: true, labelOffset: { x: 0, y: 0, z: 0 } },
-      { id: 'cats', num: '04', href: '04-cats.html', label: '04 貓咪冒險屋', short: '貓咪冒險屋', x: -8.6, y: -1.8, z: 10.6, scale: 1.04, color: '#f4c5d2', visible: true, labelOffset: { x: 0, y: 0, z: 0 } },
-      { id: 'puzzles', num: '05', href: '05-puzzle.html', label: '05 拼圖魔法屋', short: '拼圖魔法屋', x: 10.6, y: -1.2, z: 8.6, scale: 1.02, color: '#d2c2ec', visible: true, labelOffset: { x: 0, y: 0, z: 0 } }
-    ];
-    const CLAY_PALETTE = [
-      { name: '粉彩莓', hex: '#f3b7cc' }, { name: '奶油杏', hex: '#f6d29d' },
-      { name: '薄荷草', hex: '#9fd4a3' }, { name: '晴空藍', hex: '#b7cef2' }, { name: '薰衣草', hex: '#cbb7f0' }
+      { id: 'checkins', num: '01', icon: '📒', btnClass: '', href: '01-stamp.html', short: '乖寶寶魔法集點卡', label: '01 乖寶寶魔法集點卡', x: -10.6, y: 3.4, z: -4.2, scale: 1.0, color: '#f2c8d8', visible: true, labelOffset: { x: 0, y: 0, z: 0 } },
+      { id: 'rewards', num: '02', icon: '🎁', btnClass: 'pink', href: '02-gift.html', short: '夢幻禮物屋', label: '02 夢幻禮物屋', x: 11.2, y: 3.1, z: -3.6, scale: 1.0, color: '#f6d8c0', visible: true, labelOffset: { x: 0, y: 0, z: 0 } },
+      { id: 'garden', num: '03', icon: '🥕', btnClass: 'mint', href: '03-farm.html', short: '蔬果魔法樂園', label: '03 蔬果魔法樂園', x: -14.2, y: -0.6, z: 3.6, scale: 0.98, color: '#9bc68a', visible: true, labelOffset: { x: 0, y: 0, z: 0 } },
+      { id: 'cats', num: '04', icon: '🐱', btnClass: 'sky', href: '04-cats.html', short: '貓咪冒險屋', label: '04 貓咪冒險屋', x: -8.6, y: -1.8, z: 10.6, scale: 1.04, color: '#f4c5d2', visible: true, labelOffset: { x: 0, y: 0, z: 0 } },
+      { id: 'puzzles', num: '05', icon: '🧩', btnClass: 'gold', href: '05-puzzle.html', short: '拼圖魔法屋', label: '05 拼圖魔法屋', x: 10.6, y: -1.2, z: 8.6, scale: 1.02, color: '#d2c2ec', visible: true, labelOffset: { x: 0, y: 0, z: 0 } }
     ];
     const DEFAULT_STATE = {
       stars: 18, exposure: 0.66, rainbowBridges: true, gridSnap: true,
+      adminPin: DEFAULT_PIN,
       castleUrl: 'index.html',
       banner: { ...DEFAULT_BANNER },
       islands: ISLAND_DEFS.map(d => ({ ...d, labelOffset: { ...d.labelOffset } })),
+      customButtons: [],
       tasks: [
         { id: 't1', title: '自己收好玩具', stars: 2 },
         { id: 't2', title: '吃完青菜與水果', stars: 2 },
@@ -259,25 +251,32 @@
       crops: [false, true, false, false, false, false]
     };
 
-    function sanitizeCastleUrl(raw) {
+    function sanitizeUrl(raw, fallback = 'index.html') {
       const s = String(raw || '').trim();
-      if (!s) return 'index.html';
+      if (!s) return fallback;
       if (/^https?:\/\//i.test(s)) return s;
       if (/^[a-zA-Z0-9._/-]+\.html(\?.*)?(#.*)?$/i.test(s)) return s;
-      return 'index.html';
+      return fallback;
     }
-
+    function getPin() {
+      const p = String(appState.adminPin || '').trim();
+      return /^\d{4}$/.test(p) ? p : DEFAULT_PIN;
+    }
     function loadState() {
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
         const merged = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), raw || {});
         merged.banner = Object.assign({ ...DEFAULT_BANNER }, merged.banner || {});
-        merged.castleUrl = sanitizeCastleUrl(merged.castleUrl);
+        merged.castleUrl = sanitizeUrl(merged.castleUrl, 'index.html');
+        if (!/^\d{4}$/.test(String(merged.adminPin || ''))) merged.adminPin = DEFAULT_PIN;
         if (!Array.isArray(merged.islands) || merged.islands.length !== 5) merged.islands = ISLAND_DEFS.map(d => ({ ...d, labelOffset: { ...d.labelOffset } }));
         merged.islands = merged.islands.map(isl => {
           const def = ISLAND_DEFS.find(d => d.id === isl.id);
-          return Object.assign({}, def || {}, isl, { labelOffset: Object.assign({ x: 0, y: 0, z: 0 }, (isl && isl.labelOffset) || {}) });
+          const m = Object.assign({}, def || {}, isl, { labelOffset: Object.assign({ x: 0, y: 0, z: 0 }, (isl && isl.labelOffset) || {}) });
+          m.label = `${m.num} ${m.short}`;
+          return m;
         });
+        if (!Array.isArray(merged.customButtons)) merged.customButtons = [];
         if (typeof merged.exposure !== 'number' || Number.isNaN(merged.exposure)) merged.exposure = 0.66;
         return merged;
       } catch { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
@@ -294,10 +293,11 @@
         exposure: appState.exposure, rainbowBridges: appState.rainbowBridges, gridSnap: appState.gridSnap,
         castleUrl: appState.castleUrl,
         banner: { ...appState.banner },
-        islands: appState.islands.map(i => ({ ...i, labelOffset: { ...i.labelOffset } }))
+        islands: appState.islands.map(i => ({ ...i, labelOffset: { ...i.labelOffset } })),
+        customButtons: (appState.customButtons || []).map(b => ({ ...b }))
       };
     }
-    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); refreshHubBadges(); }
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); refreshHubBadges(); renderHubDock(); }
     function nowStr() {
       const d = new Date();
       return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
@@ -305,6 +305,21 @@
     function refreshHubBadges() {
       document.getElementById('hub-stars').textContent = appState.stars;
       document.getElementById('hub-pending').textContent = appState.pending.length;
+    }
+    function renderHubDock() {
+      const dock = document.getElementById('hub-island-dock');
+      if (!dock) return;
+      const islandBtns = appState.islands
+        .filter(i => i.visible !== false)
+        .map(i => `<a class="clay-btn ${i.btnClass || ''}" href="${sanitizeUrl(i.href, '#')}">${i.icon || '🏝️'} ${i.num} ${i.short}</a>`);
+      const customBtns = (appState.customButtons || [])
+        .filter(b => b.visible !== false)
+        .map(b => {
+          const url = sanitizeUrl(b.href, '#');
+          const ext = /^https?:\/\//i.test(url) ? ' target="_blank" rel="noopener noreferrer"' : '';
+          return `<a class="clay-btn ${b.btnClass || ''}" href="${url}"${ext}>${b.icon || '✨'} ${b.num ? b.num + ' ' : ''}${b.short}</a>`;
+        });
+      dock.innerHTML = [...islandBtns, ...customBtns].join('');
     }
     function showToast(msg) {
       const box = document.getElementById('toast-container');
@@ -387,11 +402,18 @@
       plaque.rotation.x = -0.10;
       return plaque;
     }
+    function createGiftBox(x, y, z, s, boxHex, ribHex) {
+      const g = new THREE.Group(); g.position.set(x, y, z);
+      const box = new THREE.Mesh(new THREE.BoxGeometry(s, s, s), clayMat(boxHex, 0.78)); box.position.y = s/2; box.castShadow = true; g.add(box);
+      const r1 = new THREE.Mesh(new THREE.BoxGeometry(s*1.04, s*1.04, s*0.22), clayMat(ribHex, 0.7)); r1.position.y = s/2; g.add(r1);
+      const r2 = new THREE.Mesh(new THREE.BoxGeometry(s*0.22, s*1.04, s*1.04), clayMat(ribHex, 0.7)); r2.position.y = s/2; g.add(r2);
+      const bow = new THREE.Mesh(new THREE.TorusGeometry(s*0.18, s*0.06, 8, 12), clayMat(ribHex, 0.7)); bow.position.set(0, s+0.06, 0); bow.rotation.x = Math.PI/2; g.add(bow);
+      return g;
+    }
 
     function createIslandWorld(layoutSource, isMini = false) {
       const group = new THREE.Group(), islandMeshes = {};
       const main = new THREE.Group(); main.name = 'castle_main'; main.userData = { isCastle: true };
-      // Shift cloud base slightly back so banner is never occluded by front clouds
       const mainCloud = createCloudBase(7.2, 3.6, 14, '#f6ece0'); mainCloud.position.set(0, -0.35, -0.5); main.add(mainCloud);
       const meadow = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 5.2, 1.15, 32), clayMat('#a7cf92', 0.86)); meadow.position.y = 0.25; meadow.receiveShadow = true; main.add(meadow);
       const innerHill = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 4.3, 1.1, 24), clayMat('#b88964', 0.9)); innerHill.position.y = 1.1; innerHill.receiveShadow = true; main.add(innerHill);
@@ -412,35 +434,59 @@
       });
       main.add(castle);
       main.traverse(o => { o.userData.isCastle = true; });
-
-      const banner = createBannerPlaque(layoutSource.banner);
-      main.add(banner);
+      main.add(createBannerPlaque(layoutSource.banner));
       group.add(main);
 
       const rainbowGroup = new THREE.Group(); rainbowGroup.name = 'rainbow_bridges'; group.add(rainbowGroup);
 
       layoutSource.islands.forEach(item => {
         const sub = new THREE.Group();
-        sub.userData = { islandId: item.id, label: item.label, href: item.href };
+        const displayLabel = `${item.num} ${item.short}`;
+        sub.userData = { islandId: item.id, label: displayLabel, href: item.href };
         sub.position.set(item.x, item.y, item.z); sub.scale.setScalar(item.scale); sub.visible = item.visible !== false;
         const baseColor = item.color || '#f6ece0';
 
         if (item.id === 'garden') {
           const soilTop = new THREE.Mesh(new THREE.CylinderGeometry(3.35, 3.15, 0.85, 24), clayMat(baseColor, 0.88)); soilTop.receiveShadow = true; sub.add(soilTop);
           const dirt = new THREE.Mesh(new THREE.CylinderGeometry(3.08, 1.35, 2.35, 20), clayMat('#9b6d49', 0.92)); dirt.position.y = -1.55; sub.add(dirt);
+          // Detailed garden: soil beds, carrots, broccoli, tomatoes, fence, tree
+          const bedMat = clayMat('#8c5f3d', 0.92);
+          [-0.95, 0.95].forEach(bx => {
+            const bed = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.24, 2.1), bedMat); bed.position.set(bx, 0.48, 0.25); bed.receiveShadow = true; sub.add(bed);
+          });
+          // Carrots
+          [-1.3, -0.95, -0.6].forEach(cx => {
+            const cBody = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.42, 10), clayMat('#ee8d42', 0.78)); cBody.rotation.x = Math.PI; cBody.position.set(cx, 0.64, 0.6); sub.add(cBody);
+            const cTop = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), clayMat('#66aa58', 0.84)); cTop.position.set(cx, 0.88, 0.6); sub.add(cTop);
+          });
+          // Tomatoes
+          [-1.25, -0.7].forEach(tx => {
+            const bush = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), clayMat('#5b9a52', 0.86)); bush.position.set(tx, 0.76, -0.15); sub.add(bush);
+            const tom = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), clayMat('#e65c53', 0.68)); tom.position.set(tx + 0.14, 0.86, 0.05); sub.add(tom);
+          });
+          // Broccoli
+          [0.65, 1.25].forEach(bx => {
+            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.34, 10), clayMat('#8dbd73', 0.84)); stem.position.set(bx, 0.74, 0.5); sub.add(stem);
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), clayMat('#54994f', 0.84)); head.position.set(bx, 0.98, 0.5); sub.add(head);
+          });
+          // Fence posts
+          for (let i = -3; i <= 3; i++) {
+            const a = Math.PI * 1.1 + (i + 3) * (Math.PI * 0.8 / 6);
+            const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.62, 0.14), clayMat('#e9cfa8', 0.86));
+            post.position.set(Math.cos(a) * 2.75, 0.68, Math.sin(a) * 2.75); sub.add(post);
+          }
+          sub.add(createLollipopTree(1.85, 0.42, -1.15, 0.82, '#7db16c'));
         } else {
           const cloudBase = createCloudBase(3.3, 1.85, 10, '#f6ece0'); cloudBase.position.y = -0.15; sub.add(cloudBase);
           const pad = new THREE.Mesh(new THREE.CylinderGeometry(2.65, 2.55, 0.34, 24), clayMat(baseColor, 0.86)); pad.position.y = 0.25; pad.receiveShadow = true; sub.add(pad);
         }
 
         if (item.id === 'cats') {
-          // Cylindrical layered cat tower (reverted from box)
           const towerBase = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.98, 0.22, 20), clayMat('#f4b4c4', 0.8)); towerBase.position.set(-0.9, 0.52, -0.5); sub.add(towerBase);
           const post1 = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 1.4, 14), clayMat('#c99f77', 0.88)); post1.position.set(-0.9, 1.25, -0.5); sub.add(post1);
           const midPerch = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.18, 20), clayMat('#f7e6d4', 0.82)); midPerch.position.set(-0.9, 1.95, -0.5); sub.add(midPerch);
           const post2 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 1.2, 14), clayMat('#c99f77', 0.88)); post2.position.set(0.95, 1.0, -0.5); sub.add(post2);
           const topPerch = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.2, 20), clayMat('#f4d2e0', 0.82)); topPerch.position.set(0.95, 1.65, -0.5); sub.add(topPerch);
-          // Three cats with ears restored
           [{ x: -1.1, y: 0.72, z: 0.95, c: '#e28d46' }, { x: 0.0, y: 0.72, z: 1.25, c: '#26242b' }, { x: 0.95, y: 2.02, z: -0.5, c: '#8f9fb8' }].forEach(c => {
             const cm = clayMat(c.c, 0.76);
             const body = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 10), cm); body.position.set(c.x, c.y, c.z); sub.add(body);
@@ -449,14 +495,53 @@
             const earR = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.22, 4), cm); earR.position.set(c.x + 0.15, c.y + 0.56, c.z + 0.14); earR.rotation.z = -0.25; sub.add(earR);
           });
         } else if (item.id === 'checkins') {
-          const board = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.2, 0.26), clayMat('#f4d2e0', 0.76)); board.position.set(-0.2, 1.55, -0.35); sub.add(board);
+          // Detailed stamp board with frame, grid, star stamps & mini tree
+          const frame = new THREE.Mesh(new THREE.BoxGeometry(3.3, 2.3, 0.28), clayMat('#e8a3be', 0.78)); frame.position.set(-0.2, 1.55, -0.35); frame.castShadow = true; sub.add(frame);
+          const face = new THREE.Mesh(new THREE.BoxGeometry(2.9, 1.9, 0.14), clayMat('#fff6ec', 0.85)); face.position.set(-0.2, 1.55, -0.2); sub.add(face);
+          const stampColors = ['#f6cf6b', '#f4a4c5', '#9ce0b9', '#9fd0f7', '#f6cf6b', '#cbb7f0'];
+          for (let r = 0; r < 2; r++) {
+            for (let c = 0; c < 3; c++) {
+              const dot = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.1, 14), clayMat(stampColors[(r*3+c)%6], 0.72));
+              dot.rotation.x = Math.PI / 2;
+              dot.position.set(-1.0 + c * 0.8, 1.9 - r * 0.72, -0.1);
+              sub.add(dot);
+            }
+          }
+          const topStar = new THREE.Mesh(new THREE.OctahedronGeometry(0.32), clayMat('#f6cf6b', 0.65)); topStar.position.set(-0.2, 2.9, -0.3); sub.add(topStar);
+          sub.add(createLollipopTree(1.8, 0.42, 0.45, 0.72, '#92c284'));
         } else if (item.id === 'rewards') {
-          const house = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.1, 2.3), clayMat('#f7e6d4', 0.82)); house.position.set(0, 1.45, -0.2); sub.add(house);
+          // Detailed gift house with pitched roof, ribbon bow, arched door, windows & gift boxes
+          const house = new THREE.Mesh(new THREE.BoxGeometry(2.7, 1.95, 2.1), clayMat('#f7e6d4', 0.82)); house.position.set(0, 1.38, -0.25); house.castShadow = true; sub.add(house);
+          const roof = new THREE.Mesh(new THREE.ConeGeometry(2.25, 1.35, 4), clayMat('#f39db2', 0.76)); roof.rotation.y = Math.PI / 4; roof.position.set(0, 3.0, -0.25); roof.castShadow = true; sub.add(roof);
+          const roofBow = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.08, 8, 14), clayMat('#f6cf6b', 0.7)); roofBow.position.set(0, 3.72, -0.25); roofBow.rotation.x = Math.PI / 2; sub.add(roofBow);
+          const door = new THREE.Mesh(new THREE.BoxGeometry(0.68, 1.05, 0.14), clayMat('#d29a76', 0.82)); door.position.set(0, 0.95, 0.8); sub.add(door);
+          [-0.82, 0.82].forEach(wx => {
+            const win = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.14), clayMat('#a8d8f8', 0.55)); win.position.set(wx, 1.52, 0.8); sub.add(win);
+          });
+          sub.add(createGiftBox(-1.15, 0.42, 1.25, 0.56, '#f6cf6b', '#f39db2'));
+          sub.add(createGiftBox(1.1, 0.42, 1.2, 0.46, '#9fd0f7', '#ffffff'));
         } else if (item.id === 'puzzles') {
-          const easel = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.6, 0.18), clayMat('#f6e7d4', 0.8)); easel.position.set(0.2, 1.45, -0.75); easel.rotation.x = -0.18; sub.add(easel);
+          // Detailed puzzle easel with wooden legs, colorful 2x2 puzzle canvas & scattered tiles
+          const legMat = clayMat('#c0926c', 0.88);
+          const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 2.5, 10), legMat); legL.position.set(-0.7, 1.2, -0.65); legL.rotation.z = -0.18; sub.add(legL);
+          const legR = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 2.5, 10), legMat); legR.position.set(0.9, 1.2, -0.65); legR.rotation.z = 0.18; sub.add(legR);
+          const legB = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 2.3, 10), legMat); legB.position.set(0.1, 1.1, -1.25); legB.rotation.x = 0.35; sub.add(legB);
+          const board = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.75, 0.2), clayMat('#f7e8d8', 0.8)); board.position.set(0.1, 1.65, -0.58); board.rotation.x = -0.16; board.castShadow = true; sub.add(board);
+          const pCols = ['#f4a4c5', '#f6cf6b', '#9ce0b9', '#9fd0f7'];
+          for (let r = 0; r < 2; r++) {
+            for (let c = 0; c < 2; c++) {
+              const tile = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.68, 0.08), clayMat(pCols[r*2+c], 0.72));
+              tile.position.set(-0.4 + c * 1.0, 2.02 - r * 0.74, -0.42 + r * 0.12);
+              tile.rotation.x = -0.16;
+              sub.add(tile);
+            }
+          }
+          // Scattered puzzle blocks on the pad
+          const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.18, 0.55), clayMat('#f4a4c5', 0.75)); b1.position.set(-1.1, 0.52, 1.1); b1.rotation.y = 0.3; sub.add(b1);
+          const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.18, 0.5), clayMat('#9ce0b9', 0.75)); b2.position.set(1.15, 0.52, 1.0); b2.rotation.y = -0.4; sub.add(b2);
         }
 
-        sub.traverse(obj => { obj.userData.islandId = item.id; obj.userData.label = item.label; obj.userData.href = item.href; });
+        sub.traverse(obj => { obj.userData.islandId = item.id; obj.userData.label = displayLabel; obj.userData.href = item.href; });
         group.add(sub); islandMeshes[item.id] = sub;
 
         const start = new THREE.Vector3(0, 0.2, 0).lerp(new THREE.Vector3(item.x, item.y, item.z), 0.26);
@@ -520,8 +605,7 @@
       }
       const allHits = raycaster.intersectObjects(hubWorld.group.children, true);
       if (allHits.length && allHits[0].object.userData.isCastle) {
-        const target = sanitizeCastleUrl(appState.castleUrl);
-        window.open(target, '_blank', 'noopener,noreferrer');
+        window.open(sanitizeUrl(appState.castleUrl, 'index.html'), '_blank', 'noopener,noreferrer');
       }
     }
     function updateFloatingLabels() {
@@ -532,7 +616,7 @@
       layer.innerHTML = appState.islands.filter(i => i.visible !== false).map(item => {
         const mesh = hubWorld.islandMeshes[item.id]; if (!mesh) return '';
         const off = item.labelOffset || { x: 0, y: 0, z: 0 };
-        const pos = mesh.position.clone().add(new THREE.Vector3(off.x, 3.55 * item.scale + off.y, off.z)).project(hubCamera);
+        const pos = mesh.position.clone().add(new THREE.Vector3(off.x, 3.65 * item.scale + off.y, off.z)).project(hubCamera);
         if (pos.z > 1) return '';
         return `<a class="island-pill-label" href="${item.href}" style="left:${(pos.x*0.5+0.5)*w}px;top:${(-pos.y*0.5+0.5)*h}px"><span class="island-pill-num">${item.num}</span>${item.short}</a>`;
       }).join('');
@@ -572,7 +656,7 @@
     // PIN & Admin Tabs
     function openPinModal() { if (adminUnlocked) { openAdmin(); return; } document.getElementById('pin-input').value=''; document.getElementById('pin-error').textContent=''; document.getElementById('pin-modal').style.display='flex'; setTimeout(()=>document.getElementById('pin-input').focus(),60); }
     function closePinModal() { document.getElementById('pin-modal').style.display='none'; }
-    function verifyPin() { if (document.getElementById('pin-input').value.trim()!==ADMIN_PIN) { document.getElementById('pin-error').textContent='密碼錯誤（預設：1234）'; return; } closePinModal(); adminUnlocked=true; openAdmin(); }
+    function verifyPin() { if (document.getElementById('pin-input').value.trim()!==getPin()) { document.getElementById('pin-error').textContent='密碼錯誤！'; return; } closePinModal(); adminUnlocked=true; openAdmin(); }
     function openAdmin() { appState=loadState(); draftLayout=cloneDraftLayout(); undoStack=[]; redoStack=[]; document.getElementById('admin-overlay').style.display='flex'; if(!adminScene)setTimeout(()=>{initAdminScene();resizeAllScenes();},50); else{rebuildAdminWorld();setTimeout(resizeAllScenes,50);} switchAdminTab(adminTab); }
     function closeAdmin() { document.getElementById('admin-overlay').style.display='none'; }
     function lockAdmin() { adminUnlocked=false; closeAdmin(); showToast('已鎖定家長管理中心'); }
@@ -584,12 +668,40 @@
     function nudgeBanner(axis, delta) { pushUndo(); draftLayout.banner[axis]=Number((draftLayout.banner[axis]+delta).toFixed(2)); rebuildAdminWorld(); renderAdminTabBody(); }
     function resetBanner() { pushUndo(); draftLayout.banner={...DEFAULT_BANNER}; rebuildAdminWorld(); renderAdminTabBody(); }
     function nudgeSubLabel(axis, delta) { pushUndo(); const t=draftLayout.islands.find(i=>i.id===selectedIslandId); if(!t)return; t.labelOffset=t.labelOffset||{x:0,y:0,z:0}; t.labelOffset[axis]=Number((t.labelOffset[axis]+delta).toFixed(2)); rebuildAdminWorld(); renderAdminTabBody(); }
+    function addCustomButton() {
+      const name = document.getElementById('cb-name').value.trim();
+      const href = document.getElementById('cb-href').value.trim();
+      const icon = document.getElementById('cb-icon').value.trim() || '✨';
+      const btnClass = document.getElementById('cb-color').value;
+      if (!name || !href) { showToast('請輸入按鈕名稱與網址'); return; }
+      pushUndo();
+      draftLayout.customButtons.push({ id: 'cb_' + Date.now(), num: String(draftLayout.islands.length + draftLayout.customButtons.length + 1).padStart(2, '0'), short: name, href: sanitizeUrl(href, 'index.html'), icon, btnClass, visible: true });
+      renderAdminTabBody();
+      showToast('已加入待儲存清單，請按「套用儲存」');
+    }
+    function toggleCustomBtn(id) { pushUndo(); const b = draftLayout.customButtons.find(x => x.id === id); if (b) b.visible = b.visible === false; renderAdminTabBody(); }
+    function deleteCustomBtn(id) { pushUndo(); draftLayout.customButtons = draftLayout.customButtons.filter(x => x.id !== id); renderAdminTabBody(); }
+    function updateAdminPin() {
+      const oldP = document.getElementById('old-pin').value.trim();
+      const newP = document.getElementById('new-pin').value.trim();
+      const cfmP = document.getElementById('confirm-pin').value.trim();
+      if (oldP !== getPin()) { showToast('舊 PIN 碼不正確！'); return; }
+      if (!/^\d{4}$/.test(newP)) { showToast('新 PIN 必須為 4 位數字！'); return; }
+      if (newP !== cfmP) { showToast('兩次輸入的新 PIN 不一致！'); return; }
+      appState.adminPin = newP;
+      saveState();
+      document.getElementById('old-pin').value = '';
+      document.getElementById('new-pin').value = '';
+      document.getElementById('confirm-pin').value = '';
+      showToast('PIN 碼已更新！（管理中心與禮物屋同步）');
+    }
     function applyDraftToLive() {
       appState.exposure=draftLayout.exposure; appState.rainbowBridges=draftLayout.rainbowBridges; appState.gridSnap=draftLayout.gridSnap;
-      appState.castleUrl=sanitizeCastleUrl(draftLayout.castleUrl);
+      appState.castleUrl=sanitizeUrl(draftLayout.castleUrl, 'index.html');
       appState.banner={...draftLayout.banner};
-      appState.islands=draftLayout.islands.map(i=>({...i,labelOffset:{...i.labelOffset}}));
-      saveState(); rebuildHubWorld(); showToast('已套用並儲存島嶼佈置！');
+      appState.islands=draftLayout.islands.map(i=>({...i, label:`${i.num} ${i.short}`, labelOffset:{...i.labelOffset}}));
+      appState.customButtons=(draftLayout.customButtons || []).map(b=>({...b}));
+      saveState(); rebuildHubWorld(); showToast('已套用並儲存島嶼與按鈕設定！');
     }
 
     function renderAdminTabBody() {
@@ -600,7 +712,20 @@
         const filtered = (appState.ledger||[]).filter(l=>ledgerFilter==='all'||l.type===ledgerFilter);
         box.innerHTML = `<div class="clay-tile text-center"><div class="text-xs font-bold text-[#755f8c]">目前星星餘額</div><div class="text-3xl font-black text-amber-700">⭐ ${appState.stars}</div></div><div class="clay-tile flex gap-1.5"><button class="clay-btn sky flex-1" onclick="exportLedgerCSV()">匯出 CSV</button><button class="clay-btn flex-1" onclick="exportBackupJSON()">備份 JSON</button></div><div class="clay-tile flex flex-col gap-1.5 max-h-56 overflow-y-auto">${filtered.map(l=>`<div class="flex justify-between text-xs border-b border-amber-100 pb-1"><span><strong>${l.label||l.title}</strong></span><span class="font-black">${l.delta>=0?'+':''}${l.delta}⭐</span></div>`).join('')}</div>`;
       } else if (adminTab === 'settings') {
-        box.innerHTML = `<div class="clay-tile flex flex-col gap-2"><div class="font-black text-sm">新增日常任務</div><input id="new-task-title" placeholder="任務名稱" class="px-3 py-1.5 rounded-xl border text-sm" /><div class="flex gap-1.5"><input id="new-task-stars" type="number" min="1" value="2" class="w-20 px-3 py-1.5 rounded-xl border text-sm" /><button class="clay-btn mint flex-1" onclick="addTask()">新增任務</button></div></div>`;
+        box.innerHTML = `
+          <div class="clay-tile flex flex-col gap-2">
+            <div class="font-black text-sm">新增日常任務</div>
+            <input id="new-task-title" placeholder="任務名稱" class="px-3 py-1.5 rounded-xl border text-sm" />
+            <div class="flex gap-1.5"><input id="new-task-stars" type="number" min="1" value="2" class="w-20 px-3 py-1.5 rounded-xl border text-sm" /><button class="clay-btn mint flex-1" onclick="addTask()">新增任務</button></div>
+          </div>
+          <div class="clay-tile flex flex-col gap-2">
+            <div class="font-black text-sm">🔐 修改家長 PIN 碼</div>
+            <div class="text-[11px] font-bold text-[#755f8c]">套用範圍：家長管理中心 & 02 夢幻禮物屋</div>
+            <input id="old-pin" type="password" maxlength="4" inputmode="numeric" placeholder="舊 PIN（預設 1234）" class="px-3 py-1.5 rounded-xl border text-sm" />
+            <input id="new-pin" type="password" maxlength="4" inputmode="numeric" placeholder="新 PIN（4 位數字）" class="px-3 py-1.5 rounded-xl border text-sm" />
+            <input id="confirm-pin" type="password" maxlength="4" inputmode="numeric" placeholder="確認新 PIN" class="px-3 py-1.5 rounded-xl border text-sm" />
+            <button class="clay-btn pink w-full" onclick="updateAdminPin()">更新 PIN 碼</button>
+          </div>`;
       } else if (adminTab === 'layout') {
         const cur = draftLayout.islands.find(i => i.id === selectedIslandId) || draftLayout.islands[0];
         const b = draftLayout.banner;
@@ -608,7 +733,6 @@
           <div class="clay-tile flex flex-col gap-2 text-xs font-bold">
             <div class="font-black text-sm">主堡網址（開新分頁）</div>
             <input value="${draftLayout.castleUrl}" class="px-2.5 py-1.5 rounded-xl border text-xs" oninput="draftLayout.castleUrl=this.value" placeholder="index.html 或 https://..." />
-            <div class="text-[11px] text-[#755f8c]">清空或無效時會退回 index.html</div>
           </div>
           <div class="clay-tile flex flex-col gap-2 text-xs font-bold">
             <div class="flex justify-between items-center"><span class="font-black text-sm">主堡緞帶牌</span><button class="clay-btn nudge-btn" onclick="resetBanner()">重置</button></div>
@@ -624,12 +748,12 @@
             </div>
           </div>
           <div class="clay-tile flex flex-col gap-1.5">
-            <div class="font-black text-xs text-[#755f8c]">子島清單（01–05）</div>
-            ${draftLayout.islands.map(i=>`<div class="flex items-center justify-between gap-1 text-xs rounded-xl px-2 py-1 ${i.id===selectedIslandId?'bg-purple-100':'bg-white/70'}"><button class="font-bold text-left flex-1" onclick="selectedIslandId='${i.id}';renderAdminTabBody()">${i.label}</button><button class="clay-btn nudge-btn" onclick="toggleIslandVisibility('${i.id}')">${i.visible!==false?'開':'關'}</button></div>`).join('')}
+            <div class="font-black text-xs text-[#755f8c]">3D 子島清單（01–05，可改名同步按鈕）</div>
+            ${draftLayout.islands.map(i=>`<div class="flex items-center justify-between gap-1 text-xs rounded-xl px-2 py-1 ${i.id===selectedIslandId?'bg-purple-100':'bg-white/70'}"><button class="font-bold text-left flex-1" onclick="selectedIslandId='${i.id}';renderAdminTabBody()">${i.num} ${i.short}</button><button class="clay-btn nudge-btn" onclick="toggleIslandVisibility('${i.id}')">${i.visible!==false?'開':'關'}</button></div>`).join('')}
           </div>
           <div class="clay-tile flex flex-col gap-2 text-xs font-bold">
-            <div class="font-black text-sm">${cur.num} 標籤文字與微調</div>
-            <input value="${cur.short}" class="px-2 py-1 rounded-xl border text-xs" oninput="const t=draftLayout.islands.find(i=>i.id===selectedIslandId);if(t)t.short=this.value;" />
+            <div class="font-black text-sm">編輯 ${cur.num} 名稱與標籤微調</div>
+            <input value="${cur.short}" class="px-2 py-1 rounded-xl border text-xs" oninput="const t=draftLayout.islands.find(i=>i.id===selectedIslandId);if(t){t.short=this.value;t.label=t.num+' '+this.value;}" placeholder="子島名稱" />
             <div class="grid grid-cols-3 gap-1">
               <button class="clay-btn nudge-btn" onclick="nudgeSubLabel('x',-0.4)">← 左</button>
               <button class="clay-btn nudge-btn" onclick="nudgeSubLabel('y',0.3)">↑ 上</button>
@@ -638,7 +762,24 @@
               <button class="clay-btn nudge-btn" onclick="nudgeSubLabel('y',-0.3)">↓ 下</button>
               <button class="clay-btn nudge-btn" onclick="nudgeSubLabel('z',0.4)">↗ 前</button>
             </div>
-            <div class="grid grid-cols-2 gap-1.5 pt-1">
+          </div>
+          <div class="clay-tile flex flex-col gap-2 text-xs font-bold">
+            <div class="font-black text-sm">➕ 新增僅按鈕島嶼（不新增 3D 圖）</div>
+            <div class="flex gap-1.5">
+              <input id="cb-icon" value="✨" maxlength="2" class="w-12 text-center px-1 py-1 rounded-xl border text-xs" placeholder="圖示" />
+              <input id="cb-name" class="flex-1 px-2 py-1 rounded-xl border text-xs" placeholder="名稱（例：繪本小棧）" />
+            </div>
+            <input id="cb-href" class="px-2 py-1 rounded-xl border text-xs" placeholder="網址（例：story.html 或 https://...）" />
+            <div class="flex gap-1.5">
+              <select id="cb-color" class="flex-1 px-2 py-1 rounded-xl border text-xs bg-white">
+                <option value="">奶油白</option><option value="pink">粉紅</option><option value="mint">薄荷綠</option><option value="sky">晴空藍</option><option value="gold">奶油黃</option>
+              </select>
+              <button class="clay-btn sky" onclick="addCustomButton()">加入清單</button>
+            </div>
+            ${(draftLayout.customButtons || []).length ? draftLayout.customButtons.map(cb=>`<div class="flex items-center justify-between gap-1 bg-white/80 rounded-xl px-2 py-1"><span>${cb.icon} ${cb.short}</span><div class="flex gap-1"><button class="clay-btn nudge-btn" onclick="toggleCustomBtn('${cb.id}')">${cb.visible!==false?'開':'關'}</button><button class="clay-btn danger nudge-btn" onclick="deleteCustomBtn('${cb.id}')">刪</button></div></div>`).join('') : '<div class="text-[11px] text-[#755f8c]">尚未新增自訂按鈕島嶼。</div>'}
+          </div>
+          <div class="clay-tile flex flex-col gap-1.5">
+            <div class="grid grid-cols-2 gap-1.5">
               <button class="clay-btn" onclick="undoDraft()">復原</button>
               <button class="clay-btn" onclick="redoDraft()">重做</button>
             </div>
@@ -665,7 +806,7 @@
         adminControls.update(); adminRenderer.render(adminScene, adminCamera);
       }
     }
-    window.addEventListener('load', () => { refreshHubBadges(); initHubScene(); animate(); });
+    window.addEventListener('load', () => { refreshHubBadges(); renderHubDock(); initHubScene(); animate(); });
   </script>
 </body>
 </html>

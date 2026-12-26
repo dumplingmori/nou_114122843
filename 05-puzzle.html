@@ -110,7 +110,6 @@
       const r = 38*s;
       ctx.fillStyle = body;
       ctx.beginPath(); ctx.ellipse(cx, cy+r*1.2, r*1.12, r*0.86, 0, 0, Math.PI*2); ctx.fill();
-      // Ears
       ctx.fillStyle = ear;
       ctx.beginPath(); ctx.moveTo(cx-r*0.72,cy-r*0.35); ctx.lineTo(cx-r*1.02,cy-r*1.35); ctx.lineTo(cx-r*0.18,cy-r*0.78); ctx.fill();
       ctx.beginPath(); ctx.moveTo(cx+r*0.72,cy-r*0.35); ctx.lineTo(cx+r*1.02,cy-r*1.35); ctx.lineTo(cx+r*0.18,cy-r*0.78); ctx.fill();
@@ -166,24 +165,17 @@
         ctx.fillStyle=bg; ctx.fillRect(0,0,800,600);
         ctx.fillStyle='#fff0ba'; ctx.beginPath(); ctx.arc(670,115,58,0,Math.PI*2); ctx.fill();
         drawCloud(ctx,170,120,1.0); drawCloud(ctx,430,86,0.85);
-        // Cloud track
         for (let x=40; x<=760; x+=95) drawCloud(ctx, x, 435, 1.35, '#fff9f2');
-        // Train smoke puffs
         drawCloud(ctx, 215, 210, 0.45, '#ffffff'); drawCloud(ctx, 165, 175, 0.62, '#ffffff');
-        // Locomotive (strawberry pink)
         ctx.fillStyle='#f4a4c5'; ctx.beginPath(); ctx.roundRect(170, 290, 145, 105, 22); ctx.fill();
         ctx.fillStyle='#e57aa8'; ctx.fillRect(205, 235, 36, 60);
         ctx.fillStyle='#fff4d6'; ctx.fillRect(248, 310, 48, 36);
-        // Carriage 1 (butter yellow)
         ctx.fillStyle='#f7d87a'; ctx.beginPath(); ctx.roundRect(338, 305, 130, 90, 20); ctx.fill();
         ctx.fillStyle='#ffffff'; ctx.fillRect(360, 322, 34, 28); ctx.fillRect(410, 322, 34, 28);
-        // Carriage 2 (mint green)
         ctx.fillStyle='#9ce0b9'; ctx.beginPath(); ctx.roundRect(490, 305, 130, 90, 20); ctx.fill();
         ctx.fillStyle='#ffffff'; ctx.fillRect(512, 322, 34, 28); ctx.fillRect(562, 322, 34, 28);
-        // Wheels
         ctx.fillStyle='#755f8c';
         [205,278,370,435,522,588].forEach(wx=>{ ctx.beginPath(); ctx.arc(wx, 398, 22, 0, Math.PI*2); ctx.fill(); ctx.fillStyle='#ffe8a3'; ctx.beginPath(); ctx.arc(wx, 398, 9, 0, Math.PI*2); ctx.fill(); ctx.fillStyle='#755f8c'; });
-        // Connectors
         ctx.fillStyle='#8c6fa8'; ctx.fillRect(315, 360, 23, 10); ctx.fillRect(468, 360, 22, 10);
       } else {
         bg.addColorStop(0,'#f6eade'); bg.addColorStop(0.55,'#ecdad4'); bg.addColorStop(1,'#dacce2');

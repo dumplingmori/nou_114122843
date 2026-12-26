@@ -146,7 +146,6 @@
       const root=new THREE.Group(), mat=clayMat(spec.color,0.74);
       const body=new THREE.Mesh(new THREE.SphereGeometry(0.55,18,14),mat); body.scale.set(0.95,0.85,1.35); body.position.y=0.58; body.castShadow=true; root.add(body);
       const head=new THREE.Group(); head.position.set(0,1.05,0.58); head.add(new THREE.Mesh(new THREE.SphereGeometry(0.42,18,14),mat));
-      // Restore left & right cat ears with inner ear detail
       const earL=new THREE.Mesh(new THREE.ConeGeometry(0.17,0.36,4),mat); earL.position.set(-0.24,0.38,0.02); earL.rotation.z=0.25; head.add(earL);
       const earR=new THREE.Mesh(new THREE.ConeGeometry(0.17,0.36,4),mat); earR.position.set(0.24,0.38,0.02); earR.rotation.z=-0.25; head.add(earR);
       const iEarL=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.22,4),innerEarMat); iEarL.position.set(-0.24,0.37,0.07); iEarL.rotation.z=0.25; head.add(iEarL);
