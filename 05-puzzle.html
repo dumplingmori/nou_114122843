@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #f6e7d4; --bg-mid: #f0d7c2; --bg-bot: #e6c3a8;
+      --ink: #3c2f4a; --muted: #755f8c;
+      --clay-shadow: 0 12px 26px rgba(74, 52, 98, 0.14), inset 0 2px 0 rgba(255, 255, 255, 0.85);
+      --clay-btn: 0 6px 0 rgba(96, 70, 124, 0.18), 0 10px 18px rgba(74, 52, 98, 0.12), inset 0 2px 0 rgba(255, 255, 255, 0.85);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; min-height: 100vh;
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif; color: var(--ink);
+      background: linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+    }
+    .clay-card {
+      background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(12px);
+      border: 3px solid rgba(255, 255, 255, 0.96); border-radius: 26px;
+      box-shadow: var(--clay-shadow);
+    }
+    .clay-tile {
+      background: rgba(255, 255, 255, 0.9); border: 2.5px solid #fff;
+      border-radius: 20px; padding: 14px;
+      box-shadow: 0 6px 16px rgba(74, 52, 98, 0.08), inset 0 2px 0 rgba(255, 255, 255, 0.92);
+    }
+    .clay-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 15px; border: 2px solid #fff;
+      background: linear-gradient(180deg, #fff 0%, #f1e9fb 100%);
+      color: var(--ink); font-weight: 700; font-size: 0.86rem; cursor: pointer;
+      box-shadow: var(--clay-btn); transition: transform 0.14s ease; user-select: none; text-decoration: none;
+    }
+    .clay-btn:hover { transform: translateY(-2px); }
+    .clay-btn:active { transform: translateY(2px); }
+    .clay-btn.active-tool { background: linear-gradient(180deg, #7f57c2 0%, #5e3b9c 100%); color: #fff; }
+    .clay-btn.pink { background: linear-gradient(180deg, #ffd4e5 0%, #f4a4c5 100%); color: #4b1f35; }
+    .clay-btn.sky { background: linear-gradient(180deg, #d3ecff 0%, #9fd0f7 100%); color: #1f3d5c; }
+    .clay-btn.mint { background: linear-gradient(180deg, #d6f5e3 0%, #9ce0b9 100%); color: #1d4a32; }
+    .clay-btn.gold { background: linear-gradient(180deg, #fff0ba 0%, #f6cf6b 100%); color: #543b08; }
+    .clay-btn.danger { background: linear-gradient(180deg, #ffe0e0 0%, #f7a6a6 100%); color: #5e1b1b; }
+    .mini-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800;
+      background: rgba(255, 255, 255, 0.92); border: 1.5px solid rgba(117, 95, 140, 0.22);
+    }
+    #toast-container {
+      position: fixed; top: 68px; right: 16px; z-index: 150;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    .toast-msg {
+      padding: 10px 16px; border-radius: 16px; background: rgba(54, 38, 74, 0.94);
+      color: #fff; font-weight: 700; font-size: 0.86rem; box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+    }
+  </style>
+  <title>05 拼圖魔法屋</title>
+  <style>
+    .puzzle-board-wrap { position:relative; max-width:680px; margin:0 auto; border-radius:24px; padding:12px; background:rgba(255,255,255,.92); border:3px solid #fff; box-shadow:var(--clay-shadow); }
+    .puzzle-grid { position:relative; display:grid; gap:6px; width:100%; aspect-ratio:4/3; }
+    .puzzle-tile { position:relative; border-radius:12px; overflow:hidden; border:3px solid #d7cce8; cursor:pointer; background:#f5effb; }
+    .puzzle-tile.correct { border-color:#54c48a; }
+    .puzzle-tile.selected { border-color:#ec5a9b; transform:scale(.96); }
+    .puzzle-tile img { width:100%; height:100%; object-fit:cover; display:block; pointer-events:none; }
+    #puzzle-peek-overlay { position:absolute; inset:12px; border-radius:16px; pointer-events:none; opacity:0; transition:opacity .2s ease; border:3px dashed #7a49b8; background-size:cover; background-position:center; }
+    #puzzle-peek-overlay.active { opacity:.56; }
+  </style>
+</head>
+<body class="p-3 sm:p-5">
+  <div id="toast-container"></div>
+  <div class="max-w-4xl mx-auto clay-card p-4 sm:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-amber-100">
+      <div class="flex items-center gap-2"><span class="text-2xl">🧩</span><h1 class="text-xl font-black">05 拼圖魔法屋</h1><span class="mini-badge" id="theme-badge">公主城堡</span></div>
+      <a class="clay-btn" href="index.html">← 回島嶼</a>
+    </div>
+    <div class="flex flex-wrap gap-1.5 mb-3">
+      <button class="clay-btn theme-btn active-tool" data-theme="castle" onclick="setTheme('castle')">🏰 公主城堡</button>
+      <button class="clay-btn theme-btn" data-theme="cats" onclick="setTheme('cats')">🐱 貓咪家族</button>
+      <button class="clay-btn theme-btn" data-theme="farm" onclick="setTheme('farm')">🥕 蔬果魔法樂園</button>
+      <button class="clay-btn theme-btn" data-theme="train" onclick="setTheme('train')">🚂 雲端小火車</button>
+      <button class="clay-btn theme-btn" data-theme="island" onclick="setTheme('island')">🌈 夢幻島</button>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <div class="flex flex-wrap gap-1.5">
+        <button id="diff-4x3" class="clay-btn active-tool" onclick="setDiff(4,3)">12 片 (4×3)</button>
+        <button id="diff-4x4" class="clay-btn" onclick="setDiff(4,4)">16 片 (4×4)</button>
+        <button id="diff-5x4" class="clay-btn" onclick="setDiff(5,4)">20 片 (5×4)</button>
+      </div>
+      <div class="flex gap-2">
+        <button class="clay-btn sky" onmousedown="peek(true)" onmouseup="peek(false)" onmouseleave="peek(false)" ontouchstart="peek(true)" ontouchend="peek(false)">👀 偷看原圖</button>
+        <button class="clay-btn gold" onclick="shufflePuzzle()">🔀 重新洗牌</button>
+      </div>
+    </div>
+    <div class="puzzle-board-wrap"><div id="puzzle-grid" class="puzzle-grid"></div><div id="puzzle-peek-overlay"></div></div>
+  </div>
+  <script>
+    const THEME_NAMES = { castle:'公主城堡', cats:'貓咪家族', farm:'蔬果魔法樂園', train:'雲端小火車', island:'夢幻島' };
+    function drawCloud(ctx, x, y, s=1, col='rgba(255,250,245,0.92)') {
+      ctx.fillStyle = col;
+      [[-42,6,28],[-12,-8,36],[22,-6,32],[46,8,24]].forEach(([dx,dy,r]) => {
+        ctx.beginPath(); ctx.arc(x+dx*s, y+dy*s, r*s, 0, Math.PI*2); ctx.fill();
+      });
+    }
+    function drawCat(ctx, cx, cy, body, ear, eye, s=1) {
+      const r = 38*s;
+      ctx.fillStyle = body;
+      ctx.beginPath(); ctx.ellipse(cx, cy+r*1.2, r*1.12, r*0.86, 0, 0, Math.PI*2); ctx.fill();
+      // Ears
+      ctx.fillStyle = ear;
+      ctx.beginPath(); ctx.moveTo(cx-r*0.72,cy-r*0.35); ctx.lineTo(cx-r*1.02,cy-r*1.35); ctx.lineTo(cx-r*0.18,cy-r*0.78); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(cx+r*0.72,cy-r*0.35); ctx.lineTo(cx+r*1.02,cy-r*1.35); ctx.lineTo(cx+r*0.18,cy-r*0.78); ctx.fill();
+      ctx.fillStyle = '#f4b6c8';
+      ctx.beginPath(); ctx.moveTo(cx-r*0.64,cy-r*0.42); ctx.lineTo(cx-r*0.84,cy-r*1.06); ctx.lineTo(cx-r*0.32,cy-r*0.72); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(cx+r*0.64,cy-r*0.42); ctx.lineTo(cx+r*0.84,cy-r*1.06); ctx.lineTo(cx+r*0.32,cy-r*0.72); ctx.fill();
+      ctx.fillStyle = body;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(cx-r*0.32,cy-r*0.05,r*0.15,0,Math.PI*2); ctx.arc(cx+r*0.32,cy-r*0.05,r*0.15,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = eye;
+      ctx.beginPath(); ctx.arc(cx-r*0.32,cy-r*0.05,r*0.08,0,Math.PI*2); ctx.arc(cx+r*0.32,cy-r*0.05,r*0.08,0,Math.PI*2); ctx.fill();
+    }
+    function drawThemeCanvas(theme) {
+      const c = document.createElement('canvas'); c.width=800; c.height=600;
+      const ctx = c.getContext('2d');
+      const bg = ctx.createLinearGradient(0,0,0,600);
+      if (theme === 'castle') {
+        bg.addColorStop(0,'#f9e8ee'); bg.addColorStop(0.55,'#f2dae8'); bg.addColorStop(1,'#deceec');
+        ctx.fillStyle=bg; ctx.fillRect(0,0,800,600);
+        ctx.fillStyle='#ffecb3'; ctx.beginPath(); ctx.arc(660,116,66,0,Math.PI*2); ctx.fill();
+        drawCloud(ctx,160,115,1.1); drawCloud(ctx,470,92,0.95); drawCloud(ctx,400,515,3.5,'#fcf6f0');
+        ctx.fillStyle='#a6d098'; ctx.beginPath(); ctx.ellipse(400,460,270,50,0,0,Math.PI*2); ctx.fill();
+        [[220,210,74,'#f0a4b9'],[580,210,74,'#b7a3d4'],[300,275,86,'#b7a3d4'],[500,275,86,'#f0a4b9']].forEach(([tx,th,tw,rc])=>{
+          ctx.fillStyle='#faece0'; ctx.fillRect(tx-tw/2,430-th,tw,th+5);
+          ctx.fillStyle=rc; ctx.beginPath(); ctx.moveTo(tx-tw*0.72,430-th); ctx.lineTo(tx,430-th-105); ctx.lineTo(tx+tw*0.72,430-th); ctx.fill();
+        });
+        ctx.fillStyle='#fdf3ea'; ctx.fillRect(330,210,140,225);
+        ctx.fillStyle='#f4a4c5'; ctx.beginPath(); ctx.moveTo(315,215); ctx.lineTo(400,95); ctx.lineTo(485,215); ctx.fill();
+        drawCat(ctx,400,435,'#ffe2ec','#f4a4c5','#4c3652',0.72);
+      } else if (theme === 'cats') {
+        bg.addColorStop(0,'#f8e6d2'); bg.addColorStop(0.55,'#f1d4c4'); bg.addColorStop(1,'#dfc0c9');
+        ctx.fillStyle=bg; ctx.fillRect(0,0,800,600);
+        ctx.fillStyle='#ffe5a8'; ctx.beginPath(); ctx.arc(650,120,68,0,Math.PI*2); ctx.fill();
+        drawCloud(ctx,160,120,1.0); drawCloud(ctx,485,98,0.9);
+        ctx.fillStyle='#c9e0b8'; ctx.beginPath(); ctx.ellipse(400,445,330,125,0,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle='#e7caa8'; ctx.beginPath(); ctx.ellipse(400,495,290,90,0,0,Math.PI*2); ctx.fill();
+        drawCat(ctx,225,380,'#e28d46','#d97b32','#3b2a1e',1);
+        drawCat(ctx,400,315,'#26242b','#26242b','#d9b44a',1);
+        drawCat(ctx,575,380,'#8f9fb8','#70809c','#4b89dc',1);
+      } else if (theme === 'farm') {
+        bg.addColorStop(0,'#e2f4e0'); bg.addColorStop(0.55,'#cee9c6'); bg.addColorStop(1,'#b2d6ac');
+        ctx.fillStyle=bg; ctx.fillRect(0,0,800,600);
+        ctx.fillStyle='#ffeba4'; ctx.beginPath(); ctx.arc(690,98,52,0,Math.PI*2); ctx.fill();
+        drawCloud(ctx,190,105,0.95);
+        ctx.fillStyle='#faecda'; ctx.fillRect(520,195,170,135);
+        ctx.fillStyle='#db766c'; ctx.beginPath(); ctx.moveTo(500,205); ctx.lineTo(605,120); ctx.lineTo(710,205); ctx.fill();
+        ctx.fillStyle='#a47652'; ctx.beginPath(); ctx.roundRect(90,330,620,210,34); ctx.fill();
+        [190,270,350].forEach(x=>{ ctx.fillStyle='#ec8a42'; ctx.beginPath(); ctx.moveTo(x,425); ctx.lineTo(x-22,360); ctx.lineTo(x+22,360); ctx.fill(); ctx.fillStyle='#68ae5c'; ctx.beginPath(); ctx.arc(x,349,22,0,Math.PI*2); ctx.fill(); });
+        [470,570].forEach(x=>{ ctx.fillStyle='#8cb96e'; ctx.fillRect(x-10,370,20,42); ctx.fillStyle='#5ca254'; ctx.beginPath(); ctx.ellipse(x,353,42,31,0,0,Math.PI*2); ctx.fill(); });
+      } else if (theme === 'train') {
+        bg.addColorStop(0,'#fcead8'); bg.addColorStop(0.5,'#f4dceb'); bg.addColorStop(1,'#d9dcf4');
+        ctx.fillStyle=bg; ctx.fillRect(0,0,800,600);
+        ctx.fillStyle='#fff0ba'; ctx.beginPath(); ctx.arc(670,115,58,0,Math.PI*2); ctx.fill();
+        drawCloud(ctx,170,120,1.0); drawCloud(ctx,430,86,0.85);
+        // Cloud track
+        for (let x=40; x<=760; x+=95) drawCloud(ctx, x, 435, 1.35, '#fff9f2');
+        // Train smoke puffs
+        drawCloud(ctx, 215, 210, 0.45, '#ffffff'); drawCloud(ctx, 165, 175, 0.62, '#ffffff');
+        // Locomotive (strawberry pink)
+        ctx.fillStyle='#f4a4c5'; ctx.beginPath(); ctx.roundRect(170, 290, 145, 105, 22); ctx.fill();
+        ctx.fillStyle='#e57aa8'; ctx.fillRect(205, 235, 36, 60);
+        ctx.fillStyle='#fff4d6'; ctx.fillRect(248, 310, 48, 36);
+        // Carriage 1 (butter yellow)
+        ctx.fillStyle='#f7d87a'; ctx.beginPath(); ctx.roundRect(338, 305, 130, 90, 20); ctx.fill();
+        ctx.fillStyle='#ffffff'; ctx.fillRect(360, 322, 34, 28); ctx.fillRect(410, 322, 34, 28);
+        // Carriage 2 (mint green)
+        ctx.fillStyle='#9ce0b9'; ctx.beginPath(); ctx.roundRect(490, 305, 130, 90, 20); ctx.fill();
+        ctx.fillStyle='#ffffff'; ctx.fillRect(512, 322, 34, 28); ctx.fillRect(562, 322, 34, 28);
+        // Wheels
+        ctx.fillStyle='#755f8c';
+        [205,278,370,435,522,588].forEach(wx=>{ ctx.beginPath(); ctx.arc(wx, 398, 22, 0, Math.PI*2); ctx.fill(); ctx.fillStyle='#ffe8a3'; ctx.beginPath(); ctx.arc(wx, 398, 9, 0, Math.PI*2); ctx.fill(); ctx.fillStyle='#755f8c'; });
+        // Connectors
+        ctx.fillStyle='#8c6fa8'; ctx.fillRect(315, 360, 23, 10); ctx.fillRect(468, 360, 22, 10);
+      } else {
+        bg.addColorStop(0,'#f6eade'); bg.addColorStop(0.55,'#ecdad4'); bg.addColorStop(1,'#dacce2');
+        ctx.fillStyle=bg; ctx.fillRect(0,0,800,600);
+        ['#ec9eb2','#f6c68e','#f6e290','#aad8a6','#a0c8ea','#c8b0e2'].forEach((col,i)=>{
+          ctx.strokeStyle=col; ctx.lineWidth=10;
+          ctx.beginPath(); ctx.arc(400, 340, 260-i*12, Math.PI, 0); ctx.stroke();
+        });
+        drawCloud(ctx,400,385,2.2,'#fef9f4');
+        ctx.fillStyle='#a6d098'; ctx.beginPath(); ctx.ellipse(400,360,115,35,0,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle='#fcf2e8'; ctx.fillRect(365,235,70,110);
+        ctx.fillStyle='#f4a4c5'; ctx.beginPath(); ctx.moveTo(355,240); ctx.lineTo(400,175); ctx.lineTo(445,240); ctx.fill();
+        [[170,250,'#f2c8d8'],[630,245,'#f6d8c0'],[145,445,'#9cc68a'],[395,505,'#f4c6d2'],[650,465,'#d2c2ec']].forEach(([sx,sy,sc])=>{
+          drawCloud(ctx,sx,sy+24,1,'#fdf8f2'); ctx.fillStyle=sc; ctx.beginPath(); ctx.ellipse(sx,sy,68,23,0,0,Math.PI*2); ctx.fill();
+        });
+      }
+      return c;
+    }
+
+    let currentTheme='castle', cols=4, rows=3, pieces=[], selectedIdx=null, masterCanvas=drawThemeCanvas('castle');
+    const peekEl=document.getElementById('puzzle-peek-overlay');
+    function updatePeek() { peekEl.style.backgroundImage=`url(${masterCanvas.toDataURL('image/png')})`; }
+    function setTheme(t) {
+      currentTheme=t; document.getElementById('theme-badge').textContent=THEME_NAMES[t];
+      document.querySelectorAll('.theme-btn').forEach(b=>b.classList.toggle('active-tool',b.dataset.theme===t));
+      masterCanvas=drawThemeCanvas(t); updatePeek(); sliceAndInit();
+    }
+    function setDiff(c,r){cols=c;rows=r;['4x3','4x4','5x4'].forEach(k=>document.getElementById('diff-'+k).classList.toggle('active-tool',k===`${c}x${r}`));sliceAndInit();}
+    function sliceAndInit(){const tw=masterCanvas.width/cols,th=masterCanvas.height/rows;pieces=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const tc=document.createElement('canvas');tc.width=tw;tc.height=th;tc.getContext('2d').drawImage(masterCanvas,c*tw,r*th,tw,th,0,0,tw,th);pieces.push({correctIdx:r*cols+c,src:tc.toDataURL('image/png')});}shufflePuzzle();}
+    function shufflePuzzle(){selectedIdx=null;for(let i=pieces.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pieces[i],pieces[j]]=[pieces[j],pieces[i]];}render();}
+    function peek(on){peekEl.classList.toggle('active',on);}
+    function clickTile(i){if(selectedIdx===null){selectedIdx=i;render();return;}if(selectedIdx===i){selectedIdx=null;render();return;}[pieces[selectedIdx],pieces[i]]=[pieces[i],pieces[selectedIdx]];selectedIdx=null;render();if(pieces.every((p,idx)=>p.correctIdx===idx)){const b=document.getElementById('toast-container'),e=document.createElement('div');e.className='toast-msg';e.textContent='🎉 恭喜完成拼圖！';b.appendChild(e);setTimeout(()=>e.remove(),2600);}}
+    function render(){const g=document.getElementById('puzzle-grid');g.style.gridTemplateColumns=`repeat(${cols},1fr)`;g.innerHTML=pieces.map((p,i)=>`<div class="puzzle-tile ${p.correctIdx===i?'correct':''} ${selectedIdx===i?'selected':''}" onclick="clickTile(${i})"><img src="${p.src}" alt="piece" /></div>`).join('');}
+    updatePeek(); sliceAndInit();
+  </script>
+</body>
+</html>

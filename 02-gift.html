@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #f6e7d4; --bg-mid: #f0d7c2; --bg-bot: #e6c3a8;
+      --ink: #3c2f4a; --muted: #755f8c;
+      --clay-shadow: 0 12px 26px rgba(74, 52, 98, 0.14), inset 0 2px 0 rgba(255, 255, 255, 0.85);
+      --clay-btn: 0 6px 0 rgba(96, 70, 124, 0.18), 0 10px 18px rgba(74, 52, 98, 0.12), inset 0 2px 0 rgba(255, 255, 255, 0.85);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; min-height: 100vh;
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif; color: var(--ink);
+      background: linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+    }
+    .clay-card {
+      background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(12px);
+      border: 3px solid rgba(255, 255, 255, 0.96); border-radius: 26px;
+      box-shadow: var(--clay-shadow);
+    }
+    .clay-tile {
+      background: rgba(255, 255, 255, 0.9); border: 2.5px solid #fff;
+      border-radius: 20px; padding: 14px;
+      box-shadow: 0 6px 16px rgba(74, 52, 98, 0.08), inset 0 2px 0 rgba(255, 255, 255, 0.92);
+    }
+    .clay-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 15px; border: 2px solid #fff;
+      background: linear-gradient(180deg, #fff 0%, #f1e9fb 100%);
+      color: var(--ink); font-weight: 700; font-size: 0.86rem; cursor: pointer;
+      box-shadow: var(--clay-btn); transition: transform 0.14s ease; user-select: none; text-decoration: none;
+    }
+    .clay-btn:hover { transform: translateY(-2px); }
+    .clay-btn:active { transform: translateY(2px); }
+    .clay-btn.active-tool { background: linear-gradient(180deg, #7f57c2 0%, #5e3b9c 100%); color: #fff; }
+    .clay-btn.pink { background: linear-gradient(180deg, #ffd4e5 0%, #f4a4c5 100%); color: #4b1f35; }
+    .clay-btn.sky { background: linear-gradient(180deg, #d3ecff 0%, #9fd0f7 100%); color: #1f3d5c; }
+    .clay-btn.mint { background: linear-gradient(180deg, #d6f5e3 0%, #9ce0b9 100%); color: #1d4a32; }
+    .clay-btn.gold { background: linear-gradient(180deg, #fff0ba 0%, #f6cf6b 100%); color: #543b08; }
+    .clay-btn.danger { background: linear-gradient(180deg, #ffe0e0 0%, #f7a6a6 100%); color: #5e1b1b; }
+    .mini-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800;
+      background: rgba(255, 255, 255, 0.92); border: 1.5px solid rgba(117, 95, 140, 0.22);
+    }
+    #toast-container {
+      position: fixed; top: 68px; right: 16px; z-index: 150;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    .toast-msg {
+      padding: 10px 16px; border-radius: 16px; background: rgba(54, 38, 74, 0.94);
+      color: #fff; font-weight: 700; font-size: 0.86rem; box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+    }
+  </style><title>02 夢幻禮物屋</title></head>
+<body class="p-3 sm:p-5">
+  <div id="toast-container"></div>
+  <div class="max-w-4xl mx-auto clay-card p-4 sm:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-amber-100">
+      <div class="flex items-center gap-2"><span class="text-2xl">🎁</span><h1 class="text-xl font-black">02 夢幻禮物屋</h1><span class="mini-badge">可用星星：<span id="star-count">0</span> ★</span></div>
+      <a class="clay-btn" href="index.html">← 回島嶼</a>
+    </div>
+    <div id="gifts-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-5"></div>
+    <div class="clay-tile"><h2 class="font-black text-base mb-2">🧾 最近兌換紀錄</h2><div id="redeem-history" class="space-y-1.5 text-sm"></div></div>
+  </div>
+  <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
+    <div class="clay-card p-5 w-full max-w-xs text-center">
+      <h3 class="font-black text-lg mb-2">🔒 家長 PIN 驗證</h3>
+      <input id="pin-input" type="password" inputmode="numeric" maxlength="4" class="w-full px-3 py-2 rounded-xl border-2 border-purple-200 text-center font-black text-lg mb-3" placeholder="1234" />
+      <div class="flex gap-2 justify-center"><button class="clay-btn" onclick="closePinModal()">取消</button><button class="clay-btn gold" onclick="confirmPinRedeem()">確認兌換</button></div>
+    </div>
+  </div>
+  <script>
+    const STATE_KEY = 'lexis_magical_island_v5_state', PARENT_PIN = '1234';
+    let pendingGiftId = null;
+    function loadState() { try { return JSON.parse(localStorage.getItem(STATE_KEY) || 'null') || { stars:18, rewards:[], ledger:[] }; } catch { return { stars:18, rewards:[], ledger:[] }; } }
+    function saveState(s) { localStorage.setItem(STATE_KEY, JSON.stringify(s)); }
+    function showToast(m) { const b=document.getElementById('toast-container'), e=document.createElement('div'); e.className='toast-msg'; e.textContent=m; b.appendChild(e); setTimeout(()=>e.remove(),2100); }
+    function items(s) { return s.rewards || s.gifts || []; }
+    function requestRedeem(id) {
+      const s = loadState(), g = items(s).find(x=>x.id===id); if (!g) return;
+      if ((s.stars||0) < g.cost) { showToast('星星還不夠喔！'); return; }
+      if (g.pinRequired || g.pinProtected) { pendingGiftId = id; document.getElementById('pin-input').value=''; const m=document.getElementById('pin-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+      else executeRedeem(id);
+    }
+    function closePinModal() { pendingGiftId=null; const m=document.getElementById('pin-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function confirmPinRedeem() { if (document.getElementById('pin-input').value.trim()!==PARENT_PIN) { showToast('PIN 不正確'); return; } const id=pendingGiftId; closePinModal(); if (id) executeRedeem(id); }
+    function executeRedeem(id) {
+      const s = loadState(), g = items(s).find(x=>x.id===id); if (!g || (s.stars||0)<g.cost) return;
+      s.stars -= g.cost; s.ledger = s.ledger || [];
+      s.ledger.unshift({ id:'l_'+Date.now(), type:'spend', label:`兌換：${g.title}`, delta:-g.cost, time:new Date().toLocaleString('zh-TW') });
+      saveState(s); render(); showToast(`兌換成功：「${g.title}」`);
+    }
+    function render() {
+      const s = loadState(); document.getElementById('star-count').textContent = s.stars || 0;
+      document.getElementById('gifts-list').innerHTML = items(s).map(g => `<div class="clay-tile flex flex-col justify-between gap-3"><div><div class="flex justify-between"><span class="font-black text-base">${g.title}</span>${(g.pinRequired||g.pinProtected)?'<span class="mini-badge">🔒 PIN</span>':''}</div><div class="text-sm font-bold text-amber-600 mt-1">需要：${g.cost} ★</div></div><button class="clay-btn pink w-full" onclick="requestRedeem('${g.id}')">立即兌換</button></div>`).join('');
+      const hist = (s.ledger||[]).filter(x=>x.type==='spend'||x.type==='redeem').slice(0,8);
+      document.getElementById('redeem-history').innerHTML = hist.length ? hist.map(h=>`<div class="flex justify-between py-1 border-b border-amber-100 last:border-0"><span class="font-bold">${h.label||h.title}</span><span class="font-black text-rose-500">${h.delta} ★</span></div>`).join('') : '<div class="text-[#755f8c] font-bold">尚未兌換過禮物。</div>';
+    }
+    render();
+  </script>
+</body>
+</html>

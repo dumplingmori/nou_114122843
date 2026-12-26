@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #f6e7d4; --bg-mid: #f0d7c2; --bg-bot: #e6c3a8;
+      --ink: #3c2f4a; --muted: #755f8c;
+      --clay-shadow: 0 12px 26px rgba(74, 52, 98, 0.14), inset 0 2px 0 rgba(255, 255, 255, 0.85);
+      --clay-btn: 0 6px 0 rgba(96, 70, 124, 0.18), 0 10px 18px rgba(74, 52, 98, 0.12), inset 0 2px 0 rgba(255, 255, 255, 0.85);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; min-height: 100vh;
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif; color: var(--ink);
+      background: linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+    }
+    .clay-card {
+      background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(12px);
+      border: 3px solid rgba(255, 255, 255, 0.96); border-radius: 26px;
+      box-shadow: var(--clay-shadow);
+    }
+    .clay-tile {
+      background: rgba(255, 255, 255, 0.9); border: 2.5px solid #fff;
+      border-radius: 20px; padding: 14px;
+      box-shadow: 0 6px 16px rgba(74, 52, 98, 0.08), inset 0 2px 0 rgba(255, 255, 255, 0.92);
+    }
+    .clay-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 15px; border: 2px solid #fff;
+      background: linear-gradient(180deg, #fff 0%, #f1e9fb 100%);
+      color: var(--ink); font-weight: 700; font-size: 0.86rem; cursor: pointer;
+      box-shadow: var(--clay-btn); transition: transform 0.14s ease; user-select: none; text-decoration: none;
+    }
+    .clay-btn:hover { transform: translateY(-2px); }
+    .clay-btn:active { transform: translateY(2px); }
+    .clay-btn.active-tool { background: linear-gradient(180deg, #7f57c2 0%, #5e3b9c 100%); color: #fff; }
+    .clay-btn.pink { background: linear-gradient(180deg, #ffd4e5 0%, #f4a4c5 100%); color: #4b1f35; }
+    .clay-btn.sky { background: linear-gradient(180deg, #d3ecff 0%, #9fd0f7 100%); color: #1f3d5c; }
+    .clay-btn.mint { background: linear-gradient(180deg, #d6f5e3 0%, #9ce0b9 100%); color: #1d4a32; }
+    .clay-btn.gold { background: linear-gradient(180deg, #fff0ba 0%, #f6cf6b 100%); color: #543b08; }
+    .clay-btn.danger { background: linear-gradient(180deg, #ffe0e0 0%, #f7a6a6 100%); color: #5e1b1b; }
+    .mini-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800;
+      background: rgba(255, 255, 255, 0.92); border: 1.5px solid rgba(117, 95, 140, 0.22);
+    }
+    #toast-container {
+      position: fixed; top: 68px; right: 16px; z-index: 150;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    .toast-msg {
+      padding: 10px 16px; border-radius: 16px; background: rgba(54, 38, 74, 0.94);
+      color: #fff; font-weight: 700; font-size: 0.86rem; box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+    }
+  </style>
+  <title>01 乖寶寶魔法集點卡</title>
+  <style>
+    .stamp-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-bottom: 12px; margin-bottom: 16px; border-bottom: 2px solid #fef3c7;
+    }
+    .stamp-title-group {
+      display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; flex-wrap: wrap;
+    }
+    .stamp-badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
+      background: rgba(255,255,255,0.94); border: 1.5px solid rgba(117,95,140,0.22);
+      white-space: normal; line-height: 1.15;
+    }
+    @media (max-width: 480px) {
+      .stamp-title-text { font-size: 0.98rem !important; }
+      .stamp-back-btn { padding: 6px 10px !important; font-size: 0.76rem !important; white-space: nowrap; flex-shrink: 0; }
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-5">
+  <div id="toast-container"></div>
+  <div class="max-w-4xl mx-auto clay-card p-4 sm:p-6">
+    <div class="stamp-header">
+      <div class="stamp-title-group">
+        <span class="text-xl sm:text-2xl shrink-0">⭐</span>
+        <h1 class="stamp-title-text text-lg sm:text-xl font-black leading-tight">乖寶寶魔法集點卡</h1>
+        <span class="stamp-badge">星星 <span id="star-count">0</span></span>
+        <span class="stamp-badge">待審 <span id="pending-count">0</span></span>
+      </div>
+      <a class="clay-btn stamp-back-btn" href="index.html">← 回島嶼</a>
+    </div>
+    <div id="tasks-list" class="grid sm:grid-cols-2 gap-3 mb-5"></div>
+    <div class="clay-tile"><h2 class="font-black text-base mb-2">🕒 待家長審核清單</h2><div id="pending-list" class="space-y-2 text-sm"></div></div>
+  </div>
+  <script>
+    const STATE_KEY = 'lexis_magical_island_v5_state';
+    const DEFAULT_STATE = { stars: 18, tasks: [{ id:'t1', title:'自己收好玩具', stars:2 }, { id:'t2', title:'吃完青菜與水果', stars:2 }, { id:'t3', title:'準時刷牙睡覺', stars:3 }], pending: [], ledger: [] };
+    function loadState() { try { return Object.assign(structuredClone(DEFAULT_STATE), JSON.parse(localStorage.getItem(STATE_KEY) || 'null') || {}); } catch { return structuredClone(DEFAULT_STATE); } }
+    function saveState(s) { localStorage.setItem(STATE_KEY, JSON.stringify(s)); }
+    function showToast(m) { const b = document.getElementById('toast-container'), e = document.createElement('div'); e.className='toast-msg'; e.textContent=m; b.appendChild(e); setTimeout(()=>e.remove(),2100); }
+    function submitTask(id) {
+      const s = loadState(), t = (s.tasks||[]).find(x=>x.id===id); if (!t) return;
+      s.pending = s.pending || [];
+      s.pending.unshift({ id:'p_'+Date.now(), title:t.title, stars:t.stars, time:new Date().toLocaleString('zh-TW') });
+      saveState(s); render(); showToast(`已送出「${t.title}」給家長審核`);
+    }
+    function render() {
+      const s = loadState();
+      document.getElementById('star-count').textContent = s.stars || 0;
+      document.getElementById('pending-count').textContent = (s.pending||[]).length;
+      document.getElementById('tasks-list').innerHTML = (s.tasks||[]).map(t => `<div class="clay-tile flex items-center justify-between gap-3"><div><div class="font-black text-base">${t.title}</div><div class="text-xs font-bold text-amber-600">獎勵：+${t.stars} ★</div></div><button class="clay-btn gold shrink-0" onclick="submitTask('${t.id}')">送出審核</button></div>`).join('');
+      document.getElementById('pending-list').innerHTML = (s.pending||[]).length ? s.pending.map(p => `<div class="flex justify-between py-1.5 border-b border-amber-100 last:border-0"><span class="font-bold">${p.title} <span class="text-xs text-[#755f8c]">(${p.time})</span></span><span class="mini-badge">+${p.stars||0} ★</span></div>`).join('') : '<div class="text-[#755f8c] font-bold">目前沒有待審核任務。</div>';
+    }
+    render();
+  </script>
+</body>
+</html>

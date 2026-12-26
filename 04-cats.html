@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #f6e7d4; --bg-mid: #f0d7c2; --bg-bot: #e6c3a8;
+      --ink: #3c2f4a; --muted: #755f8c;
+      --clay-shadow: 0 12px 26px rgba(74, 52, 98, 0.14), inset 0 2px 0 rgba(255, 255, 255, 0.85);
+      --clay-btn: 0 6px 0 rgba(96, 70, 124, 0.18), 0 10px 18px rgba(74, 52, 98, 0.12), inset 0 2px 0 rgba(255, 255, 255, 0.85);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; min-height: 100vh;
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif; color: var(--ink);
+      background: linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+    }
+    .clay-card {
+      background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(12px);
+      border: 3px solid rgba(255, 255, 255, 0.96); border-radius: 26px;
+      box-shadow: var(--clay-shadow);
+    }
+    .clay-tile {
+      background: rgba(255, 255, 255, 0.9); border: 2.5px solid #fff;
+      border-radius: 20px; padding: 14px;
+      box-shadow: 0 6px 16px rgba(74, 52, 98, 0.08), inset 0 2px 0 rgba(255, 255, 255, 0.92);
+    }
+    .clay-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 15px; border: 2px solid #fff;
+      background: linear-gradient(180deg, #fff 0%, #f1e9fb 100%);
+      color: var(--ink); font-weight: 700; font-size: 0.86rem; cursor: pointer;
+      box-shadow: var(--clay-btn); transition: transform 0.14s ease; user-select: none; text-decoration: none;
+    }
+    .clay-btn:hover { transform: translateY(-2px); }
+    .clay-btn:active { transform: translateY(2px); }
+    .clay-btn.active-tool { background: linear-gradient(180deg, #7f57c2 0%, #5e3b9c 100%); color: #fff; }
+    .clay-btn.pink { background: linear-gradient(180deg, #ffd4e5 0%, #f4a4c5 100%); color: #4b1f35; }
+    .clay-btn.sky { background: linear-gradient(180deg, #d3ecff 0%, #9fd0f7 100%); color: #1f3d5c; }
+    .clay-btn.mint { background: linear-gradient(180deg, #d6f5e3 0%, #9ce0b9 100%); color: #1d4a32; }
+    .clay-btn.gold { background: linear-gradient(180deg, #fff0ba 0%, #f6cf6b 100%); color: #543b08; }
+    .clay-btn.danger { background: linear-gradient(180deg, #ffe0e0 0%, #f7a6a6 100%); color: #5e1b1b; }
+    .mini-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800;
+      background: rgba(255, 255, 255, 0.92); border: 1.5px solid rgba(117, 95, 140, 0.22);
+    }
+    #toast-container {
+      position: fixed; top: 68px; right: 16px; z-index: 150;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    .toast-msg {
+      padding: 10px 16px; border-radius: 16px; background: rgba(54, 38, 74, 0.94);
+      color: #fff; font-weight: 700; font-size: 0.86rem; box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+    }
+  </style>
+  <title>04 貓咪冒險屋</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    #cats-3d-stage-wrap { position:relative; width:100%; height:460px; border-radius:26px; overflow:hidden; border:4px solid #fff; background:linear-gradient(170deg,#f5e2cb 0%,#ebd0b8 55%,#dfb99c 100%); box-shadow:var(--clay-shadow); touch-action:none; }
+    .cats-bubble-layer { position:absolute; inset:0; pointer-events:none; z-index:16; overflow:hidden; }
+    .cat-purr-bubble { position:absolute; transform:translate(-50%,-100%); padding:4px 10px; border-radius:999px; background:rgba(255,252,248,.96); border:2px solid #f4a4c5; color:#5b2c46; font-size:.8rem; font-weight:900; animation:bubbleFloat 1.35s ease-out forwards; white-space:nowrap; }
+    @keyframes bubbleFloat { 0%{opacity:0;transform:translate(-50%,-60%) scale(.8)} 20%{opacity:1;transform:translate(-50%,-105%) scale(1.05)} 100%{opacity:0;transform:translate(-50%,-210%) scale(.95)} }
+    .drag-food-chip { user-select:none; touch-action:none; cursor:grab; }
+    #floating-drag-ghost { position:fixed; z-index:140; pointer-events:none; display:none; padding:8px 14px; border-radius:999px; background:rgba(255,244,214,.98); border:2.5px solid #e6a83a; color:#4f3506; font-weight:900; transform:translate(-50%,-50%); }
+    .stat-track { width:100%; height:7px; border-radius:999px; background:rgba(117,95,140,.15); overflow:hidden; }
+    .stat-fill { height:100%; border-radius:999px; transition:width .25s ease; }
+    .cats-3d-hud { position:absolute; left:12px; right:12px; bottom:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; z-index:20; pointer-events:none; }
+    .cats-3d-hud > * { pointer-events:auto; }
+  </style>
+</head>
+<body class="p-3 sm:p-5">
+  <div id="floating-drag-ghost">🍲 貓碗 / 🐟 小魚乾</div>
+  <div id="toast-container"></div>
+  <div class="max-w-5xl mx-auto clay-card p-4 sm:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-amber-100">
+      <div class="flex items-center gap-2"><span class="text-2xl">🐱</span><h1 class="text-xl font-black">04 貓咪冒險屋</h1><span class="mini-badge">Rush・襪子・棉花糖</span></div>
+      <div class="flex gap-2"><button class="clay-btn" onclick="resetCatStats()">🔄 重置數值</button><a class="clay-btn" href="index.html">← 回島嶼</a></div>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div class="flex flex-wrap gap-1.5">
+        <button id="tool-feed" class="clay-btn mint" onclick="setTool('feed')">🐟 餵食模式</button>
+        <button id="tool-pet" class="clay-btn active-tool" onclick="setTool('pet')">🤚 撫摸模式</button>
+        <button id="tool-brush" class="clay-btn" onclick="setTool('brush')">🪮 梳毛模式</button>
+        <span id="drag-bowl" class="mini-badge drag-food-chip">🍲 拖曳貓碗餵食</span>
+      </div>
+    </div>
+    <div id="cat-stats-cards" class="grid sm:grid-cols-3 gap-2.5 mb-3"></div>
+    <div id="cats-3d-stage-wrap">
+      <div id="cats-bubble-layer" class="cats-bubble-layer"></div>
+      <div class="cats-3d-hud">
+        <div class="flex flex-wrap gap-1.5">
+          <button class="clay-btn" onclick="setToyMode('idle')">😌 自由散步</button>
+          <button class="clay-btn gold" onclick="setToyMode('yarn')">🧶 追毛線球</button>
+          <button class="clay-btn pink" onclick="setToyMode('laser')">🔴 追雷射點</button>
+        </div>
+        <button class="clay-btn mint" onclick="feedAllCats()">🐟 一鍵餵小魚乾</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const STATS_KEY = 'lexis_magical_island_04_cats_stats_v1';
+    const CAT_ROSTER = [
+      {id:'rush',name:'Rush',coat:'純橘貓',home:{x:-3.0,z:1.5},color:'#e28d46',eye:0x3b2a1e},
+      {id:'socks',name:'襪子',coat:'黑多乳牛貓',home:{x:0.0,z:2.2},color:'#26242b',eye:0xd9b44a},
+      {id:'cotton',name:'棉花糖',coat:'藍雙色布偶貓',home:{x:3.0,z:1.3},color:'#8f9fb8',eye:0x4b89dc}
+    ];
+    const CHASE_SLOTS = [{angle:0,radius:1.05},{angle:2.15,radius:1.25},{angle:4.25,radius:1.15}];
+    const defaultStats = () => Object.fromEntries(CAT_ROSTER.map(c=>[c.id,{hunger:70,bond:65,cleanliness:70,mood:75,lastAction:'尚未互動'}]));
+    function loadStats() { try { const raw=JSON.parse(localStorage.getItem(STATS_KEY)||'{}'), base=defaultStats(); CAT_ROSTER.forEach(c=>{if(raw[c.id])Object.assign(base[c.id],raw[c.id]);}); return base; } catch { return defaultStats(); } }
+    let catStats = loadStats(), currentTool = 'pet', toyMode = 'idle';
+    const saveStats = () => localStorage.setItem(STATS_KEY, JSON.stringify(catStats));
+    const clamp = n => Math.max(0, Math.min(100, Math.round(n)));
+    function showToast(m) { const b=document.getElementById('toast-container'), e=document.createElement('div'); e.className='toast-msg'; e.textContent=m; b.appendChild(e); setTimeout(()=>e.remove(),2000); }
+    function setTool(t) { currentTool=t; ['feed','pet','brush'].forEach(k=>document.getElementById('tool-'+k).classList.toggle('active-tool',k===t)); }
+    function setToyMode(m) { toyMode=m; yarnMesh.visible=m==='yarn'; laserDot.visible=m==='laser'; }
+    function resetCatStats() { catStats=defaultStats(); saveStats(); renderStatsCards(); showToast('已重置三隻貓咪數值'); }
+    function renderStatsCards() {
+      document.getElementById('cat-stats-cards').innerHTML = CAT_ROSTER.map(c => {
+        const s = catStats[c.id];
+        return `<div class="clay-tile flex flex-col gap-1.5"><div class="flex justify-between text-sm font-black"><span>${c.name} <span class="text-xs text-[#755f8c]">(${c.coat})</span></span><span class="text-[11px] text-[#755f8c]">${s.lastAction}</span></div><div class="text-[11px] font-bold flex justify-between"><span>🍖 飽足</span><span>${s.hunger}%</span></div><div class="stat-track"><div class="stat-fill bg-amber-400" style="width:${s.hunger}%"></div></div><div class="text-[11px] font-bold flex justify-between"><span>💗 親密</span><span>${s.bond}%</span></div><div class="stat-track"><div class="stat-fill bg-rose-400" style="width:${s.bond}%"></div></div><div class="text-[11px] font-bold flex justify-between"><span>✨ 整潔/心情</span><span>${s.cleanliness}%/ ${s.mood}%</span></div><div class="stat-track"><div class="stat-fill bg-emerald-400" style="width:${Math.round((s.cleanliness+s.mood)/2)}%"></div></div></div>`;
+      }).join('');
+    }
+    let audioCtx = null;
+    function playPurr() { try { const Ctx=window.AudioContext||window.webkitAudioContext; if(!Ctx)return; if(!audioCtx)audioCtx=new Ctx(); if(audioCtx.state==='suspended')audioCtx.resume(); const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),lfo=audioCtx.createOscillator(),lg=audioCtx.createGain(),g=audioCtx.createGain(); osc.type='triangle'; osc.frequency.setValueAtTime(116,now); lfo.frequency.setValueAtTime(22,now); lg.gain.setValueAtTime(16,now); g.gain.setValueAtTime(0.001,now); g.gain.exponentialRampToValueAtTime(0.05,now+0.08); g.gain.exponentialRampToValueAtTime(0.001,now+0.65); lfo.connect(lg); lg.connect(osc.frequency); osc.connect(g); g.connect(audioCtx.destination); osc.start(now); lfo.start(now); osc.stop(now+0.68); lfo.stop(now+0.68); } catch {} }
+    const wrap = document.getElementById('cats-3d-stage-wrap');
+    const scene = new THREE.Scene(); scene.background = new THREE.Color('#efd9c3');
+    const camera = new THREE.PerspectiveCamera(42, wrap.clientWidth/wrap.clientHeight, 0.1, 100); camera.position.set(0, 5.2, 10.2);
+    const renderer = new THREE.WebGLRenderer({antialias:true}); renderer.setSize(wrap.clientWidth,wrap.clientHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio,2)); renderer.shadowMap.enabled=true; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=0.66;
+    wrap.prepend(renderer.domElement);
+    const controls = new THREE.OrbitControls(camera, renderer.domElement); controls.enableDamping=true; controls.target.set(0,1.0,0); controls.maxPolarAngle=Math.PI*0.47;
+    scene.add(new THREE.HemisphereLight(0xfff1e0,0xc7a386,0.72));
+    const dl=new THREE.DirectionalLight(0xffdfbe,0.75); dl.position.set(10,16,12); dl.castShadow=true; scene.add(dl);
+    const clayMat=(h,r=0.78)=>new THREE.MeshStandardMaterial({color:new THREE.Color(h).lerp(new THREE.Color('#f7e4cf'),0.1),roughness:r});
+    const floor=new THREE.Mesh(new THREE.CylinderGeometry(6.6,6.6,0.4,36),clayMat('#e8c9a8',0.88)); floor.position.y=-0.2; floor.receiveShadow=true; scene.add(floor);
+    const yarnMesh=new THREE.Mesh(new THREE.SphereGeometry(0.32,16,12),clayMat('#ec8664')); yarnMesh.visible=false; scene.add(yarnMesh);
+    const laserDot=new THREE.Mesh(new THREE.SphereGeometry(0.14,12,12),new THREE.MeshBasicMaterial({color:0xff2b5c})); laserDot.visible=false; scene.add(laserDot);
+    const innerEarMat = clayMat('#f4b6c8', 0.85);
+    const catActors = CAT_ROSTER.map(spec => {
+      const root=new THREE.Group(), mat=clayMat(spec.color,0.74);
+      const body=new THREE.Mesh(new THREE.SphereGeometry(0.55,18,14),mat); body.scale.set(0.95,0.85,1.35); body.position.y=0.58; body.castShadow=true; root.add(body);
+      const head=new THREE.Group(); head.position.set(0,1.05,0.58); head.add(new THREE.Mesh(new THREE.SphereGeometry(0.42,18,14),mat));
+      // Restore left & right cat ears with inner ear detail
+      const earL=new THREE.Mesh(new THREE.ConeGeometry(0.17,0.36,4),mat); earL.position.set(-0.24,0.38,0.02); earL.rotation.z=0.25; head.add(earL);
+      const earR=new THREE.Mesh(new THREE.ConeGeometry(0.17,0.36,4),mat); earR.position.set(0.24,0.38,0.02); earR.rotation.z=-0.25; head.add(earR);
+      const iEarL=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.22,4),innerEarMat); iEarL.position.set(-0.24,0.37,0.07); iEarL.rotation.z=0.25; head.add(iEarL);
+      const iEarR=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.22,4),innerEarMat); iEarR.position.set(0.24,0.37,0.07); iEarR.rotation.z=-0.25; head.add(iEarR);
+      const em=new THREE.MeshStandardMaterial({color:spec.eye,roughness:0.25}), lE=new THREE.Mesh(new THREE.SphereGeometry(0.065,10,10),em), rE=new THREE.Mesh(new THREE.SphereGeometry(0.065,10,10),em);
+      lE.position.set(-0.14,0.05,0.36); rE.position.set(0.14,0.05,0.36); head.add(lE,rE); root.add(head);
+      const tailPivot=new THREE.Group(); tailPivot.position.set(0,0.65,-0.68); const tail=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.1,0.95,10),mat); tail.position.set(0,0.35,-0.28); tail.rotation.x=-0.7; tailPivot.add(tail); root.add(tailPivot);
+      root.position.set(spec.home.x,0,spec.home.z); root.traverse(o=>o.userData.catId=spec.id); scene.add(root);
+      return {spec,root,body,head,leftEye:lE,rightEye:rE,tailPivot,phase:Math.random()*Math.PI*2,eatTimer:0,purrTimer:0,stretchTimer:0,target:new THREE.Vector3(spec.home.x,0,spec.home.z),waitTimer:1+Math.random()*2};
+    });
+    const particles=[];
+    function spawnBurst(pos,hex,n=7){for(let i=0;i<n;i++){const m=new THREE.Mesh(new THREE.OctahedronGeometry(0.15),clayMat(hex,0.45));m.position.set(pos.x+(Math.random()-0.5)*0.7,pos.y+1.5,pos.z+(Math.random()-0.5)*0.7);scene.add(m);particles.push({mesh:m,vel:new THREE.Vector3((Math.random()-0.5)*1.4,2.1+Math.random()*1.4,(Math.random()-0.5)*1.4),life:1});}}
+    function spawnBubble(catId,text){const a=catActors.find(x=>x.spec.id===catId);if(!a)return;const p=a.root.position.clone();p.y+=1.95;p.project(camera);if(p.z>1)return;const el=document.createElement('div');el.className='cat-purr-bubble';el.textContent=`${a.spec.name}：${text}`;el.style.left=`${(p.x*0.5+0.5)*renderer.domElement.clientWidth}px`;el.style.top=`${(-p.y*0.5+0.5)*renderer.domElement.clientHeight}px`;document.getElementById('cats-bubble-layer').appendChild(el);setTimeout(()=>el.remove(),1350);}
+    function triggerAction(catId,action){const a=catActors.find(x=>x.spec.id===catId);if(!a)return;const s=catStats[catId],tm=new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'});if(action==='feed'){s.hunger=clamp(s.hunger+18);s.bond=clamp(s.bond+6);s.mood=clamp(s.mood+8);s.lastAction=`餵食 ${tm}`;a.eatTimer=1.6;spawnBurst(a.root.position,'#f29cb6',7);spawnBubble(catId,'好吃～♥');}else if(action==='pet'){s.bond=clamp(s.bond+8);s.mood=clamp(s.mood+7);s.lastAction=`呼嚕 ${tm}`;a.purrTimer=1.5;playPurr();spawnBurst(a.root.position,'#f5b7c8',5);spawnBubble(catId,'呼嚕～♪');}else if(action==='brush'){s.cleanliness=clamp(s.cleanliness+20);s.mood=clamp(s.mood+10);s.lastAction=`梳毛 ${tm}`;a.stretchTimer=1.5;spawnBurst(a.root.position,'#ffe47a',9);spawnBubble(catId,'✦ 舒服伸展 ✦');}saveStats();renderStatsCards();}
+    const feedAllCats=()=>CAT_ROSTER.forEach(c=>triggerAction(c.id,'feed'));
+    const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+    function pickCat(cx,cy){const r=renderer.domElement.getBoundingClientRect();pointer.x=((cx-r.left)/r.width)*2-1;pointer.y=-((cy-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(catActors.map(a=>a.root),true);return hits.length?hits[0].object.userData.catId:null;}
+    renderer.domElement.addEventListener('pointerdown',e=>{const id=pickCat(e.clientX,e.clientY);if(id)triggerAction(id,currentTool);});
+    const bowlChip=document.getElementById('drag-bowl'),ghost=document.getElementById('floating-drag-ghost');let draggingBowl=false;
+    bowlChip.addEventListener('pointerdown',e=>{e.preventDefault();draggingBowl=true;ghost.style.display='block';ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';});
+    window.addEventListener('pointermove',e=>{if(!draggingBowl)return;ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';});
+    window.addEventListener('pointerup',e=>{if(!draggingBowl)return;draggingBowl=false;ghost.style.display='none';const r=wrap.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)triggerAction(pickCat(e.clientX,e.clientY)||'socks','feed');});
+    const clock=new THREE.Clock();let yarnAngle=0;
+    function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),0.05),t=clock.elapsedTime;yarnAngle+=dt*1.3;if(toyMode==='yarn')yarnMesh.position.set(Math.cos(yarnAngle)*3.0,0.32,Math.sin(yarnAngle)*2.0+1.0);if(toyMode==='laser')laserDot.position.set(Math.sin(t*1.9)*3.4,0.14,Math.cos(t*2.3)*2.0+1.0);catActors.forEach((a,idx)=>{a.tailPivot.rotation.y=Math.sin(t*4.5+a.phase)*0.45;a.head.rotation.x=0;a.head.rotation.z=0;a.body.scale.set(0.95,0.85,1.35);a.leftEye.scale.y=1;a.rightEye.scale.y=1;if(a.eatTimer>0){a.eatTimer-=dt;a.head.rotation.x=0.58+Math.sin(t*14)*0.12;}if(a.purrTimer>0){a.purrTimer-=dt;a.head.rotation.z=Math.sin(t*18)*0.12;a.leftEye.scale.y=0.16;a.rightEye.scale.y=0.16;}if(a.stretchTimer>0){a.stretchTimer-=dt;a.body.scale.set(0.88,0.78,1.65);}let goal=a.target;if(toyMode==='yarn'||toyMode==='laser'){const tp=toyMode==='yarn'?yarnMesh.position:laserDot.position,slot=CHASE_SLOTS[idx%CHASE_SLOTS.length],oa=slot.angle+t*(toyMode==='yarn'?0.9:1.35);goal={x:tp.x+Math.cos(oa)*slot.radius,z:tp.z+Math.sin(oa)*slot.radius};}else{a.waitTimer-=dt;if(a.waitTimer<=0){a.waitTimer=2.5+Math.random()*3;a.target.set((Math.random()-0.5)*6.4,0,(Math.random()-0.3)*3.6+0.5);}}const dx=goal.x-a.root.position.x,dz=goal.z-a.root.position.z,dist=Math.hypot(dx,dz);if(dist>0.35&&a.eatTimer<=0){const spd=toyMode==='idle'?1.1:2.35;a.root.position.x+=(dx/dist)*spd*dt;a.root.position.z+=(dz/dist)*spd*dt;a.root.rotation.y=Math.atan2(dx,dz);}catActors.forEach((o,j)=>{if(idx===j)return;const sx=a.root.position.x-o.root.position.x,sz=a.root.position.z-o.root.position.z,d=Math.hypot(sx,sz);if(d>0.0001&&d<1.45){const p=(1.45-d)*0.5;a.root.position.x+=(sx/d)*p;a.root.position.z+=(sz/d)*p;}});});for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt*1.1;p.mesh.position.addScaledVector(p.vel,dt);p.mesh.scale.setScalar(Math.max(0.01,p.life));if(p.life<=0){scene.remove(p.mesh);particles.splice(i,1);}}controls.update();renderer.render(scene,camera);}
+    window.addEventListener('resize',()=>{if(!wrap.clientWidth||!wrap.clientHeight)return;camera.aspect=wrap.clientWidth/wrap.clientHeight;camera.updateProjectionMatrix();renderer.setSize(wrap.clientWidth,wrap.clientHeight);});
+    renderStatsCards();animate();
+  </script>
+</body>
+</html>

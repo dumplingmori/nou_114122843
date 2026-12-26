@@ -1,168 +1,671 @@
-<!doctype html>
-<html lang="zh-TW">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Rachel的個人介紹</title>
-    <!-- 引入外部 CSS 樣式表 -->
-    <link rel="stylesheet" href="style.css" />
-    <link rel="icon" href="a-cat-gazes.jpg" type="image/jpg" />
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #f6e7d4; --bg-mid: #f0d7c2; --bg-bot: #e6c3a8;
+      --ink: #3c2f4a; --muted: #755f8c;
+      --clay-shadow: 0 12px 26px rgba(74, 52, 98, 0.14), inset 0 2px 0 rgba(255, 255, 255, 0.85);
+      --clay-btn: 0 6px 0 rgba(96, 70, 124, 0.18), 0 10px 18px rgba(74, 52, 98, 0.12), inset 0 2px 0 rgba(255, 255, 255, 0.85);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; min-height: 100vh;
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif; color: var(--ink);
+      background: linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+    }
+    .clay-card {
+      background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(12px);
+      border: 3px solid rgba(255, 255, 255, 0.96); border-radius: 26px;
+      box-shadow: var(--clay-shadow);
+    }
+    .clay-tile {
+      background: rgba(255, 255, 255, 0.9); border: 2.5px solid #fff;
+      border-radius: 20px; padding: 14px;
+      box-shadow: 0 6px 16px rgba(74, 52, 98, 0.08), inset 0 2px 0 rgba(255, 255, 255, 0.92);
+    }
+    .clay-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 15px; border: 2px solid #fff;
+      background: linear-gradient(180deg, #fff 0%, #f1e9fb 100%);
+      color: var(--ink); font-weight: 700; font-size: 0.86rem; cursor: pointer;
+      box-shadow: var(--clay-btn); transition: transform 0.14s ease; user-select: none; text-decoration: none;
+    }
+    .clay-btn:hover { transform: translateY(-2px); }
+    .clay-btn:active { transform: translateY(2px); }
+    .clay-btn.active-tool { background: linear-gradient(180deg, #7f57c2 0%, #5e3b9c 100%); color: #fff; }
+    .clay-btn.pink { background: linear-gradient(180deg, #ffd4e5 0%, #f4a4c5 100%); color: #4b1f35; }
+    .clay-btn.sky { background: linear-gradient(180deg, #d3ecff 0%, #9fd0f7 100%); color: #1f3d5c; }
+    .clay-btn.mint { background: linear-gradient(180deg, #d6f5e3 0%, #9ce0b9 100%); color: #1d4a32; }
+    .clay-btn.gold { background: linear-gradient(180deg, #fff0ba 0%, #f6cf6b 100%); color: #543b08; }
+    .clay-btn.danger { background: linear-gradient(180deg, #ffe0e0 0%, #f7a6a6 100%); color: #5e1b1b; }
+    .mini-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800;
+      background: rgba(255, 255, 255, 0.92); border: 1.5px solid rgba(117, 95, 140, 0.22);
+    }
+    #toast-container {
+      position: fixed; top: 68px; right: 16px; z-index: 150;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    .toast-msg {
+      padding: 10px 16px; border-radius: 16px; background: rgba(54, 38, 74, 0.94);
+      color: #fff; font-weight: 700; font-size: 0.86rem; box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+    }
+  </style>
+  <title>Lexi's Magical Island</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    .warm-grade-overlay { position: relative; }
+    .warm-grade-overlay::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 12;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(255, 224, 184, 0.08) 0%, rgba(196, 134, 88, 0.20) 100%),
+        linear-gradient(180deg, rgba(255, 232, 204, 0.09) 0%, rgba(145, 96, 66, 0.14) 100%);
+      mix-blend-mode: soft-light;
+    }
+    #hub-stage {
+      position: relative; width: 100%; height: calc(100vh - 96px); min-height: 520px;
+      border-radius: 30px; overflow: hidden; border: 4px solid rgba(255, 255, 255, 0.92);
+      box-shadow: var(--clay-shadow); touch-action: none;
+      background: linear-gradient(165deg, #f5ece1 0%, #f3e4d7 55%, #f0dfd1 100%);
+    }
+    #hub-canvas-wrap { width: 100%; height: 100%; }
+    #hub-labels-layer { position: absolute; inset: 0; pointer-events: none; z-index: 15; overflow: hidden; }
+    .island-pill-label {
+      position: absolute; transform: translate(-50%, -100%);
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px 4px 5px; border-radius: 999px;
+      background: rgba(255, 250, 244, 0.94); border: 2px solid #ffffff;
+      box-shadow: 0 6px 14px rgba(84, 58, 92, 0.14); font-size: 0.78rem; font-weight: 800; color: #4a3753;
+      white-space: nowrap; pointer-events: auto; cursor: pointer; text-decoration: none;
+      transition: transform 0.15s ease;
+    }
+    .island-pill-label:hover { transform: translate(-50%, -112%) scale(1.06); }
+    .island-pill-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 999px;
+      background: linear-gradient(135deg, #f4a4b8 0%, #d89cb4 100%); color: #fff; font-size: 0.7rem; font-weight: 900;
+    }
+    #island-tooltip {
+      position: fixed; z-index: 60; pointer-events: none; display: none;
+      padding: 8px 14px; border-radius: 16px; background: rgba(45, 33, 61, 0.92); color: #fff;
+      font-size: 0.84rem; font-weight: 700; transform: translate(-50%, -125%); white-space: nowrap;
+    }
+    .hub-island-dock {
+      position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 96%; z-index: 20;
+    }
+    #admin-overlay {
+      position: fixed; inset: 0; z-index: 80; display: none; flex-direction: column;
+      background: linear-gradient(160deg, #f3e4d4 0%, #ead6c6 52%, #e0c3ad 100%); overflow: hidden;
+    }
+    .admin-topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 16px; background: rgba(255, 255, 255, 0.86); border-bottom: 2px solid rgba(255, 255, 255, 0.95);
+    }
+    .admin-shell { flex: 1; display: flex; gap: 14px; padding: 14px; min-height: 0; overflow: hidden; }
+    .admin-preview-pane { flex: 0 0 70%; min-width: 340px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+    .admin-controls-pane { flex: 1 1 30%; min-width: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
+    #admin-mini-canvas-wrap {
+      position: relative; flex: 1; min-height: 360px; border-radius: 24px; overflow: hidden;
+      border: 4px solid #fff; background: linear-gradient(170deg, #f4e3ce 0%, #ead1ba 60%, #e0bb9e 100%);
+      box-shadow: var(--clay-shadow); touch-action: none;
+    }
+    .mobile-frame-active #admin-mini-canvas-wrap { max-width: 375px; width: 100%; margin: 0 auto; border-radius: 36px; border-width: 8px; }
+    .admin-tab.active { background: linear-gradient(180deg, #7f57c2 0%, #5e3b9c 100%); color: #fff; }
+    #pin-modal {
+      position: fixed; inset: 0; z-index: 110; display: none; align-items: center; justify-content: center;
+      padding: 16px; background: rgba(34, 24, 48, 0.55); backdrop-filter: blur(6px);
+    }
+    .nudge-btn { padding: 4px 8px !important; font-size: 0.72rem !important; border-radius: 10px !important; }
+    @media (max-width: 900px) {
+      #admin-overlay { overflow-y: auto; }
+      .admin-shell { flex-direction: column; overflow: visible; min-height: auto; }
+      .admin-preview-pane { flex: none; width: 100%; min-width: 0; }
+      #admin-mini-canvas-wrap { height: 320px; flex: none; }
+      .admin-controls-pane { flex: none; width: 100%; min-width: 0; overflow-y: visible; }
+    }
+  </style>
+</head>
+<body>
+  <header class="sticky top-0 z-30 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 bg-white/75 backdrop-blur-md border-b-2 border-white">
+    <div class="flex items-center gap-2.5">
+      <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-200 via-rose-200 to-purple-200 border-2 border-white flex items-center justify-center text-xl shadow">🏰</div>
+      <div>
+        <h1 class="text-base sm:text-lg font-black leading-tight text-[#3c2f4a]">Lexi's Magical Island</h1>
+        <p class="text-[11px] font-bold text-[#755f8c] hidden sm:block">3D 暖調黏土浮空島 • Rush / 襪子 / 棉花糖</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="mini-badge">⭐ 星星：<strong id="hub-stars">0</strong></span>
+      <span class="mini-badge">⏳ 待審：<strong id="hub-pending">0</strong></span>
+      <button class="clay-btn gold" onclick="resetHubCamera()">🎯 重置視角</button>
+      <button class="clay-btn" onclick="openPinModal('admin')">🔒 家長管理中心</button>
+    </div>
+  </header>
 
-    <!-- 1. 頭部與導覽 -->
-    <h1>Rachel的個人介紹</h1>
-    <nav>
-      <a href="#section1">關於我</a> | <a href="#section2">清單</a> |
-      <a href="#section3">料理</a>
-    </nav>
-  </head>
-  <body>
-    <header id="main-header">
-      <h1>Rachel的個人介紹</h1>
-    </header>
-    <!-- 整個網頁只有一個主要標頭 -->
-    <header>歡迎來到我的網站</header>
+  <main class="p-3 sm:p-4">
+    <div id="hub-stage" class="warm-grade-overlay">
+      <div id="hub-canvas-wrap"></div>
+      <div id="hub-labels-layer"></div>
+      <div class="hub-island-dock">
+        <a class="clay-btn" href="01-stamp.html">📒 01 集點卡</a>
+        <a class="clay-btn pink" href="02-gift.html">🎁 02 禮物屋</a>
+        <a class="clay-btn mint" href="03-farm.html">🥕 03 蔬果樂園</a>
+        <a class="clay-btn sky" href="04-cats.html">🐱 04 貓咪冒險屋</a>
+        <a class="clay-btn gold" href="05-puzzle.html">🧩 05 拼圖魔法屋</a>
+      </div>
+    </div>
+  </main>
 
-    <!-- 三個不同的段落，都使用名為 "highlight" 的 class -->
-    <p class="highlight1">這是第一段重要文字。</p>
-    <p class="highlight">這是第二段重要文字。</p>
-    <div id="section1" class="highlight">這是一個重要區塊。</div>
+  <div id="island-tooltip"></div>
+  <div id="toast-container"></div>
 
-    <h2>關於我</h2>
-    <p>大家好，我的學號是114122843</p>
-    <h2>我的興趣</h2>
-    <ul>
-      <li>看電影</li>
-      <li>聽音樂</li>
-      <li>旅行</li>
-    </ul>
+  <!-- Parent Management Center (70/30 Dual Pane) -->
+  <div id="admin-overlay">
+    <div class="admin-topbar">
+      <div class="flex items-center gap-2.5">
+        <button class="clay-btn" onclick="closeAdmin()">← 回夢幻島</button>
+        <span class="text-base sm:text-lg font-black">家長管理中心</span>
+        <span class="mini-badge">PIN 1234</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button class="clay-btn sky" onclick="resetLightingExposure()">暖調重置 (0.66)</button>
+        <button class="clay-btn" onclick="lockAdmin()">🔒 PIN鎖定</button>
+      </div>
+    </div>
+    <div class="admin-shell">
+      <section id="admin-preview-pane" class="admin-preview-pane">
+        <div id="admin-mini-canvas-wrap" class="warm-grade-overlay"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button class="clay-btn" onclick="setAdminCameraPreset('default')">視角: 預設</button>
+            <button class="clay-btn" onclick="setAdminCameraPreset('overview')">視角: 俯瞰</button>
+            <button class="clay-btn" id="btn-grid-toggle" onclick="toggleAdminGrid()">格線: 開</button>
+            <button class="clay-btn" id="btn-mobile-frame" onclick="toggleMobileFrame()">375px 手機框: 關</button>
+          </div>
+          <span class="mini-badge" id="admin-exposure-badge">曝光: 0.66</span>
+        </div>
+      </section>
+      <aside class="admin-controls-pane">
+        <div class="clay-tile grid grid-cols-2 gap-1.5">
+          <button class="clay-btn admin-tab active" data-tab="approvals" onclick="switchAdminTab('approvals')">待審核</button>
+          <button class="clay-btn admin-tab" data-tab="ledger" onclick="switchAdminTab('ledger')">星星記帳本</button>
+          <button class="clay-btn admin-tab" data-tab="settings" onclick="switchAdminTab('settings')">任務與商品</button>
+          <button class="clay-btn admin-tab" data-tab="layout" onclick="switchAdminTab('layout')">島嶼佈置</button>
+        </div>
+        <div id="admin-tab-body" class="flex flex-col gap-2.5"></div>
+      </aside>
+    </div>
+  </div>
 
-    <h2>我的學習目標</h2>
-    <p>我的學習目標是熟悉HTML網頁製作</p>
-    <h2>我喜歡的網站</h2>
-    <p><a href="https://www.youtube.com/">Youtube</a></p>
-    <p>這是第一段的內容。</p>
+  <!-- PIN Modal -->
+  <div id="pin-modal" onclick="if(event.target===this)closePinModal()">
+    <div class="clay-card p-6 w-full max-w-sm text-center">
+      <div class="text-3xl mb-2">🔒</div>
+      <h3 class="text-lg font-black mb-1">家長 PIN 驗證</h3>
+      <p class="text-xs font-bold text-[#755f8c] mb-4">請輸入 4 位數管理密碼（預設：1234）</p>
+      <input id="pin-input" type="password" maxlength="4" inputmode="numeric" placeholder="••••"
+        class="w-full text-center text-2xl tracking-[0.6em] font-black py-2.5 px-4 rounded-2xl border-2 border-purple-200 bg-white mb-3 focus:outline-none focus:border-purple-500"
+        onkeydown="if(event.key==='Enter')verifyPin()" />
+      <p id="pin-error" class="text-xs font-bold text-rose-600 mb-3 min-h-[18px]"></p>
+      <div class="flex gap-2 justify-center">
+        <button class="clay-btn flex-1" onclick="closePinModal()">取消</button>
+        <button class="clay-btn pink flex-1" onclick="verifyPin()">確認</button>
+      </div>
+    </div>
+  </div>
 
-    <!-- 畫出一條分隔線 -->
-    <hr />
+  <script>
+    const STORAGE_KEY = 'lexis_magical_island_v5_state';
+    const ADMIN_PIN = '1234';
+    const DEFAULT_BANNER = { line1: "Lexi's", line2: "Magical Island", x: 0, y: 0.45, z: 8.6 };
+    const ISLAND_DEFS = [
+      { id: 'checkins', num: '01', href: '01-stamp.html', label: '01 乖寶寶魔法集點卡', short: '乖寶寶魔法集點卡', x: -10.6, y: 3.4, z: -4.2, scale: 1.0, color: '#f2c8d8', visible: true, labelOffset: { x: 0, y: 0, z: 0 } },
+      { id: 'rewards', num: '02', href: '02-gift.html', label: '02 夢幻禮物屋', short: '夢幻禮物屋', x: 11.2, y: 3.1, z: -3.6, scale: 1.0, color: '#f6d8c0', visible: true, labelOffset: { x: 0, y: 0, z: 0 } },
+      { id: 'garden', num: '03', href: '03-farm.html', label: '03 蔬果魔法樂園', short: '蔬果魔法樂園', x: -14.2, y: -0.6, z: 3.6, scale: 0.98, color: '#9bc68a', visible: true, labelOffset: { x: 0, y: 0, z: 0 } },
+      { id: 'cats', num: '04', href: '04-cats.html', label: '04 貓咪冒險屋', short: '貓咪冒險屋', x: -8.6, y: -1.8, z: 10.6, scale: 1.04, color: '#f4c5d2', visible: true, labelOffset: { x: 0, y: 0, z: 0 } },
+      { id: 'puzzles', num: '05', href: '05-puzzle.html', label: '05 拼圖魔法屋', short: '拼圖魔法屋', x: 10.6, y: -1.2, z: 8.6, scale: 1.02, color: '#d2c2ec', visible: true, labelOffset: { x: 0, y: 0, z: 0 } }
+    ];
+    const CLAY_PALETTE = [
+      { name: '粉彩莓', hex: '#f3b7cc' }, { name: '奶油杏', hex: '#f6d29d' },
+      { name: '薄荷草', hex: '#9fd4a3' }, { name: '晴空藍', hex: '#b7cef2' }, { name: '薰衣草', hex: '#cbb7f0' }
+    ];
+    const DEFAULT_STATE = {
+      stars: 18, exposure: 0.66, rainbowBridges: true, gridSnap: true,
+      castleUrl: 'index.html',
+      banner: { ...DEFAULT_BANNER },
+      islands: ISLAND_DEFS.map(d => ({ ...d, labelOffset: { ...d.labelOffset } })),
+      tasks: [
+        { id: 't1', title: '自己收好玩具', stars: 2 },
+        { id: 't2', title: '吃完青菜與水果', stars: 2 },
+        { id: 't3', title: '準時刷牙睡覺', stars: 3 }
+      ],
+      rewards: [
+        { id: 'r1', title: '挑一本睡前故事書', cost: 6, pinRequired: true },
+        { id: 'r2', title: '公園吹泡泡 20 分鐘', cost: 10, pinRequired: true },
+        { id: 'r3', title: '週末手作小點心', cost: 15, pinRequired: true }
+      ],
+      pending: [{ id: 'p1', title: '幫忙擦桌子', stars: 2, time: '今天 18:10' }],
+      ledger: [{ id: 'l1', type: 'earn', label: '初始魔法星星', delta: 18, time: '系統建立' }],
+      crops: [false, true, false, false, false, false]
+    };
 
-    <p>這是第二段的內容，下面我有一段保留空格的程式碼：</p>
+    function sanitizeCastleUrl(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return 'index.html';
+      if (/^https?:\/\//i.test(s)) return s;
+      if (/^[a-zA-Z0-9._/-]+\.html(\?.*)?(#.*)?$/i.test(s)) return s;
+      return 'index.html';
+    }
 
-    <!-- 保留所有空格與換行的標籤 -->
-    <pre>
-      function sayHello() {
-          console.log("Hello World!");
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        const merged = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), raw || {});
+        merged.banner = Object.assign({ ...DEFAULT_BANNER }, merged.banner || {});
+        merged.castleUrl = sanitizeCastleUrl(merged.castleUrl);
+        if (!Array.isArray(merged.islands) || merged.islands.length !== 5) merged.islands = ISLAND_DEFS.map(d => ({ ...d, labelOffset: { ...d.labelOffset } }));
+        merged.islands = merged.islands.map(isl => {
+          const def = ISLAND_DEFS.find(d => d.id === isl.id);
+          return Object.assign({}, def || {}, isl, { labelOffset: Object.assign({ x: 0, y: 0, z: 0 }, (isl && isl.labelOffset) || {}) });
+        });
+        if (typeof merged.exposure !== 'number' || Number.isNaN(merged.exposure)) merged.exposure = 0.66;
+        return merged;
+      } catch { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+    }
+
+    let appState = loadState();
+    let draftLayout = cloneDraftLayout();
+    let undoStack = [], redoStack = [];
+    let adminUnlocked = false, adminTab = 'approvals', adminGridVisible = true, adminMobileFrame = false;
+    let ledgerFilter = 'all', selectedIslandId = 'checkins';
+
+    function cloneDraftLayout() {
+      return {
+        exposure: appState.exposure, rainbowBridges: appState.rainbowBridges, gridSnap: appState.gridSnap,
+        castleUrl: appState.castleUrl,
+        banner: { ...appState.banner },
+        islands: appState.islands.map(i => ({ ...i, labelOffset: { ...i.labelOffset } }))
+      };
+    }
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); refreshHubBadges(); }
+    function nowStr() {
+      const d = new Date();
+      return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    }
+    function refreshHubBadges() {
+      document.getElementById('hub-stars').textContent = appState.stars;
+      document.getElementById('hub-pending').textContent = appState.pending.length;
+    }
+    function showToast(msg) {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div'); el.className = 'toast-msg'; el.textContent = msg;
+      box.appendChild(el); setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 2100);
+    }
+
+    // 3D Helpers
+    function clayMat(hex, roughness = 0.84, metalness = 0.02) {
+      const base = new THREE.Color(hex).lerp(new THREE.Color('#f7e4cf'), 0.10);
+      return new THREE.MeshStandardMaterial({ color: base, roughness: Math.min(0.95, Math.max(0.72, roughness)), metalness });
+    }
+    function createWarmLights(scene) {
+      scene.add(new THREE.HemisphereLight(0xfff1e0, 0xc7a386, 0.62));
+      const dir = new THREE.DirectionalLight(0xffdfbe, 0.72);
+      dir.position.set(16, 26, 20); dir.castShadow = true; dir.shadow.mapSize.set(1024, 1024); dir.shadow.bias = -0.0008;
+      scene.add(dir);
+      const rim = new THREE.DirectionalLight(0xf6c9ae, 0.28); rim.position.set(-18, 12, -16); scene.add(rim);
+      scene.add(new THREE.AmbientLight(0xf7e2cc, 0.24));
+    }
+    function createCloudBase(radius = 3.2, height = 1.6, puffs = 11, colorHex = '#f6ece0') {
+      const g = new THREE.Group(), mat = clayMat(colorHex, 0.9, 0.0);
+      const core = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.82, 18, 14), mat);
+      core.scale.set(1.08, 0.56, 1.0); core.position.y = -height * 0.36; core.receiveShadow = true; g.add(core);
+      const bottom = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.56, 16, 12), mat);
+      bottom.scale.set(1.0, 0.68, 1.0); bottom.position.y = -height * 0.88; g.add(bottom);
+      for (let i = 0; i < puffs; i++) {
+        const a = (i / puffs) * Math.PI * 2, r = radius * (0.58 + (i % 3) * 0.12), s = radius * (0.28 + (i % 2) * 0.08);
+        const p = new THREE.Mesh(new THREE.SphereGeometry(s, 14, 12), mat);
+        p.position.set(Math.cos(a) * r, -height * 0.22 - (i % 2) * 0.26, Math.sin(a) * r);
+        p.scale.set(1.15, 0.82, 1.08); p.castShadow = true; p.receiveShadow = true; g.add(p);
       }
-    </pre>
-    <p>愛因斯坦曾經說過一段非常有名的話：</p>
+      return g;
+    }
+    function createLollipopTree(x, y, z, scale = 1.0, leafHex = '#86b877') {
+      const t = new THREE.Group(); t.position.set(x, y, z); t.scale.setScalar(scale);
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.15, 0.9, 10), clayMat('#a47551', 0.88));
+      trunk.position.y = 0.45; trunk.castShadow = true; t.add(trunk);
+      const crown = new THREE.Mesh(new THREE.SphereGeometry(0.56, 14, 12), clayMat(leafHex, 0.85));
+      crown.position.y = 1.08; crown.castShadow = true; t.add(crown);
+      return t;
+    }
+    function createRainbowBridge(start, end, archHeight = 3.2) {
+      const g = new THREE.Group();
+      const colors = ['#f39db2', '#f7c58b', '#f6e18d', '#a9d7a4', '#9ec7ea', '#c7afe2'];
+      const dir = new THREE.Vector3().subVectors(end, start).setY(0).normalize();
+      const perp = new THREE.Vector3(-dir.z, 0, dir.x);
+      const mid = start.clone().lerp(end, 0.5); mid.y += archHeight;
+      colors.forEach((hex, idx) => {
+        const offset = (idx - (colors.length - 1) / 2) * 0.24;
+        const curve = new THREE.QuadraticBezierCurve3(
+          start.clone().addScaledVector(perp, offset),
+          mid.clone().addScaledVector(perp, offset),
+          end.clone().addScaledVector(perp, offset)
+        );
+        const band = new THREE.Mesh(new THREE.TubeGeometry(curve, 26, 0.135, 8, false), clayMat(hex, 0.78));
+        band.receiveShadow = true; g.add(band);
+      });
+      return g;
+    }
+    function createBannerPlaque(b) {
+      const cfg = b || DEFAULT_BANNER;
+      const c = document.createElement('canvas'); c.width = 1024; c.height = 340;
+      const ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height);
+      const grad = ctx.createLinearGradient(32, 0, c.width - 32, 0);
+      grad.addColorStop(0, '#f3b7c8'); grad.addColorStop(0.5, '#f8e6ce'); grad.addColorStop(1, '#c9b7e6');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.roundRect(32, 44, c.width - 64, c.height - 88, 96); ctx.fill();
+      ctx.lineWidth = 16; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#5c3f63'; ctx.font = 'bold 90px Fredoka, "Noto Sans TC", sans-serif';
+      ctx.fillText(cfg.line1 || "Lexi's", c.width / 2, 132);
+      ctx.fillStyle = '#c06b88'; ctx.font = 'bold 80px Fredoka, "Noto Sans TC", sans-serif';
+      ctx.fillText(cfg.line2 || 'Magical Island', c.width / 2, 232);
+      const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.needsUpdate = true;
+      const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.05, depthWrite: false, side: THREE.DoubleSide });
+      const plaque = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.38), mat);
+      plaque.renderOrder = 6;
+      plaque.position.set(cfg.x, cfg.y, cfg.z);
+      plaque.rotation.x = -0.10;
+      return plaque;
+    }
 
-    <!-- cite 屬性可以寫上來源網址 -->
-    <blockquote cite=" https://bookzone.cwgv.com.tw/article/19595 ">
-      一個從未犯錯的人，是因為他從未嘗試過任何新事物。
-      這句話提醒我們，不要害怕失敗，因為失敗是學習的一部分。
-    </blockquote>
+    function createIslandWorld(layoutSource, isMini = false) {
+      const group = new THREE.Group(), islandMeshes = {};
+      const main = new THREE.Group(); main.name = 'castle_main'; main.userData = { isCastle: true };
+      // Shift cloud base slightly back so banner is never occluded by front clouds
+      const mainCloud = createCloudBase(7.2, 3.6, 14, '#f6ece0'); mainCloud.position.set(0, -0.35, -0.5); main.add(mainCloud);
+      const meadow = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 5.2, 1.15, 32), clayMat('#a7cf92', 0.86)); meadow.position.y = 0.25; meadow.receiveShadow = true; main.add(meadow);
+      const innerHill = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 4.3, 1.1, 24), clayMat('#b88964', 0.9)); innerHill.position.y = 1.1; innerHill.receiveShadow = true; main.add(innerHill);
+      const innerGrass = new THREE.Mesh(new THREE.CylinderGeometry(3.85, 3.85, 0.28, 24), clayMat('#9ec989', 0.84)); innerGrass.position.y = 1.66; innerGrass.receiveShadow = true; main.add(innerGrass);
+      main.add(createLollipopTree(-4.3, 0.8, 0.6, 1.05, '#83b574'));
+      main.add(createLollipopTree(4.3, 0.8, 0.4, 1.0, '#7eb06e'));
 
-    <p>這句話激勵了無數正在面對挑戰的人。</p>
+      const castle = new THREE.Group(); castle.position.y = 1.78;
+      const keep = new THREE.Mesh(new THREE.BoxGeometry(3.5, 2.25, 2.6), clayMat('#f7e6d4', 0.8)); keep.position.y = 1.12; keep.castShadow = true; castle.add(keep);
+      const keepUpper = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.8, 2.0), clayMat('#f7e6d4', 0.8)); keepUpper.position.set(0, 2.85, -0.1); keepUpper.castShadow = true; castle.add(keepUpper);
+      const keepRoof = new THREE.Mesh(new THREE.ConeGeometry(1.75, 1.8, 4), clayMat('#b7a3d4', 0.78)); keepRoof.rotation.y = Math.PI / 4; keepRoof.position.set(0, 4.6, -0.1); keepRoof.castShadow = true; castle.add(keepRoof);
+      [
+        { x: -1.9, z: 1.15, h: 3.1, r: 0.52, roof: '#f0a8b8' }, { x: 1.9, z: 1.15, h: 3.1, r: 0.52, roof: '#b7a3d4' },
+        { x: -2.0, z: -0.95, h: 3.8, r: 0.56, roof: '#b7a3d4' }, { x: 2.0, z: -0.95, h: 3.8, r: 0.56, roof: '#f0a8b8' }
+      ].forEach(ts => {
+        const tBody = new THREE.Mesh(new THREE.CylinderGeometry(ts.r * 0.92, ts.r, ts.h, 16), clayMat('#f7e6d4', 0.8)); tBody.position.set(ts.x, ts.h / 2, ts.z); tBody.castShadow = true; castle.add(tBody);
+        const tRoof = new THREE.Mesh(new THREE.ConeGeometry(ts.r * 1.35, 1.55, 16), clayMat(ts.roof, 0.78)); tRoof.position.set(ts.x, ts.h + 0.76, ts.z); tRoof.castShadow = true; castle.add(tRoof);
+      });
+      main.add(castle);
+      main.traverse(o => { o.userData.isCastle = true; });
 
-    <h3 id="section2">買菜清單（順序沒關係，用 ul）</h3>
-    <ul>
-      <li>蘋果</li>
-      <li>香蕉</li>
-      <li>牛奶</li>
-    </ul>
+      const banner = createBannerPlaque(layoutSource.banner);
+      main.add(banner);
+      group.add(main);
 
-    <hr />
+      const rainbowGroup = new THREE.Group(); rainbowGroup.name = 'rainbow_bridges'; group.add(rainbowGroup);
 
-    <h3>泡麵三步驟（順序很重要，用 ol）</h3>
-    <ol>
-      <li>把撕開的調味包倒進碗裡。</li>
-      <li>加入熱水並蓋上蓋子。</li>
-      <li>耐心等待三分鐘後即可享用。</li>
-    </ol>
+      layoutSource.islands.forEach(item => {
+        const sub = new THREE.Group();
+        sub.userData = { islandId: item.id, label: item.label, href: item.href };
+        sub.position.set(item.x, item.y, item.z); sub.scale.setScalar(item.scale); sub.visible = item.visible !== false;
+        const baseColor = item.color || '#f6ece0';
 
-    <h3>大寫羅馬數字清單</h3>
-    <ol type="I">
-      <li>網頁基本骨架</li>
-      <li>文字與標題</li>
-      <li>多媒體標籤</li>
-    </ol>
+        if (item.id === 'garden') {
+          const soilTop = new THREE.Mesh(new THREE.CylinderGeometry(3.35, 3.15, 0.85, 24), clayMat(baseColor, 0.88)); soilTop.receiveShadow = true; sub.add(soilTop);
+          const dirt = new THREE.Mesh(new THREE.CylinderGeometry(3.08, 1.35, 2.35, 20), clayMat('#9b6d49', 0.92)); dirt.position.y = -1.55; sub.add(dirt);
+        } else {
+          const cloudBase = createCloudBase(3.3, 1.85, 10, '#f6ece0'); cloudBase.position.y = -0.15; sub.add(cloudBase);
+          const pad = new THREE.Mesh(new THREE.CylinderGeometry(2.65, 2.55, 0.34, 24), clayMat(baseColor, 0.86)); pad.position.y = 0.25; pad.receiveShadow = true; sub.add(pad);
+        }
 
-    <h3>大寫英文字母清單</h3>
-    <ol type="A">
-      <li>打開瀏覽器</li>
-      <li>輸入網址</li>
-      <li>按下 Enter 鍵</li>
-    </ol>
+        if (item.id === 'cats') {
+          // Cylindrical layered cat tower (reverted from box)
+          const towerBase = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.98, 0.22, 20), clayMat('#f4b4c4', 0.8)); towerBase.position.set(-0.9, 0.52, -0.5); sub.add(towerBase);
+          const post1 = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 1.4, 14), clayMat('#c99f77', 0.88)); post1.position.set(-0.9, 1.25, -0.5); sub.add(post1);
+          const midPerch = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.18, 20), clayMat('#f7e6d4', 0.82)); midPerch.position.set(-0.9, 1.95, -0.5); sub.add(midPerch);
+          const post2 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 1.2, 14), clayMat('#c99f77', 0.88)); post2.position.set(0.95, 1.0, -0.5); sub.add(post2);
+          const topPerch = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.2, 20), clayMat('#f4d2e0', 0.82)); topPerch.position.set(0.95, 1.65, -0.5); sub.add(topPerch);
+          // Three cats with ears restored
+          [{ x: -1.1, y: 0.72, z: 0.95, c: '#e28d46' }, { x: 0.0, y: 0.72, z: 1.25, c: '#26242b' }, { x: 0.95, y: 2.02, z: -0.5, c: '#8f9fb8' }].forEach(c => {
+            const cm = clayMat(c.c, 0.76);
+            const body = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 10), cm); body.position.set(c.x, c.y, c.z); sub.add(body);
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 10), cm); head.position.set(c.x, c.y + 0.32, c.z + 0.14); sub.add(head);
+            const earL = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.22, 4), cm); earL.position.set(c.x - 0.15, c.y + 0.56, c.z + 0.14); earL.rotation.z = 0.25; sub.add(earL);
+            const earR = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.22, 4), cm); earR.position.set(c.x + 0.15, c.y + 0.56, c.z + 0.14); earR.rotation.z = -0.25; sub.add(earR);
+          });
+        } else if (item.id === 'checkins') {
+          const board = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.2, 0.26), clayMat('#f4d2e0', 0.76)); board.position.set(-0.2, 1.55, -0.35); sub.add(board);
+        } else if (item.id === 'rewards') {
+          const house = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.1, 2.3), clayMat('#f7e6d4', 0.82)); house.position.set(0, 1.45, -0.2); sub.add(house);
+        } else if (item.id === 'puzzles') {
+          const easel = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.6, 0.18), clayMat('#f6e7d4', 0.8)); easel.position.set(0.2, 1.45, -0.75); easel.rotation.x = -0.18; sub.add(easel);
+        }
 
-    <!-- 從 C 開始編號 (第三個字母) -->
-    <ol type="A" start="4">
-      <li>這是項目 C</li>
-      <li>這是項目 D</li>
-    </ol>
-    <p>
-      今天的天氣真是太棒了，天空出現了
-      <!-- 用 span 把「彩虹」包起來，方便之後上色 -->
-      <span style="color: red; font-weight: bold">美麗的彩虹</span>！
-    </p>
+        sub.traverse(obj => { obj.userData.islandId = item.id; obj.userData.label = item.label; obj.userData.href = item.href; });
+        group.add(sub); islandMeshes[item.id] = sub;
 
-    <!-- 正確寫法： -->
-    <p>5 &lt; 10 &amp; Tom 說 &quot;嗨&quot;</p>
+        const start = new THREE.Vector3(0, 0.2, 0).lerp(new THREE.Vector3(item.x, item.y, item.z), 0.26);
+        const end = new THREE.Vector3(item.x, item.y + 0.15, item.z);
+        const bridge = createRainbowBridge(start, end, isMini ? 2.6 : 2.9);
+        bridge.visible = layoutSource.rainbowBridges !== false && item.visible !== false;
+        rainbowGroup.add(bridge);
+      });
+      return { group, islandMeshes, rainbowGroup };
+    }
 
-    <p>這是一本名為 <cite>網頁魔法書</cite> 的著作。</p>
+    let hubRenderer, hubScene, hubCamera, hubControls, hubWorld;
+    const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
+    let hoveredIslandId = null;
 
-    <p>原價 <s>NT$ 500</s>，現在特價只要 <strong>NT$ 290</strong>！</p>
+    function initHubScene() {
+      const wrap = document.getElementById('hub-canvas-wrap');
+      const w = wrap.clientWidth || window.innerWidth, h = wrap.clientHeight || 560;
+      hubScene = new THREE.Scene(); hubScene.background = new THREE.Color('#f4e8da'); hubScene.fog = new THREE.Fog('#f4e8da', 36, 86);
+      hubCamera = new THREE.PerspectiveCamera(40, w / h, 0.1, 180); hubCamera.position.set(0, 14, 34);
+      hubRenderer = new THREE.WebGLRenderer({ antialias: true }); hubRenderer.setSize(w, h);
+      hubRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); hubRenderer.shadowMap.enabled = true;
+      hubRenderer.toneMapping = THREE.ACESFilmicToneMapping; hubRenderer.toneMappingExposure = appState.exposure;
+      wrap.innerHTML = ''; wrap.appendChild(hubRenderer.domElement);
+      hubControls = new THREE.OrbitControls(hubCamera, hubRenderer.domElement);
+      hubControls.enableDamping = true; hubControls.dampingFactor = 0.06; hubControls.minDistance = 12; hubControls.maxDistance = 54; hubControls.maxPolarAngle = Math.PI * 0.48;
+      createWarmLights(hubScene); rebuildHubWorld();
+      const dom = hubRenderer.domElement;
+      dom.addEventListener('pointermove', onHubPointerMove);
+      dom.addEventListener('click', onHubClick);
+      window.addEventListener('resize', resizeAllScenes);
+    }
+    function rebuildHubWorld() {
+      if (hubWorld && hubWorld.group) hubScene.remove(hubWorld.group);
+      hubWorld = createIslandWorld(appState, false); hubScene.add(hubWorld.group);
+      if (hubRenderer) hubRenderer.toneMappingExposure = appState.exposure;
+    }
+    function resetHubCamera() { if (!hubCamera || !hubControls) return; hubCamera.position.set(0, 18, 32); hubControls.target.set(0, 0, 1); hubControls.update(); }
+    function onHubPointerMove(e) {
+      if (!hubWorld) return;
+      const rect = e.target.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1; pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, hubCamera);
+      const hits = raycaster.intersectObjects(Object.values(hubWorld.islandMeshes).filter(g => g.visible), true);
+      const tip = document.getElementById('island-tooltip');
+      if (hits.length) {
+        let obj = hits[0].object; while (obj && !obj.userData.islandId) obj = obj.parent;
+        if (obj) { hoveredIslandId = obj.userData.islandId; tip.style.display = 'block'; tip.textContent = obj.userData.label; tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px'; hubRenderer.domElement.style.cursor = 'pointer'; return; }
+      }
+      hoveredIslandId = null; tip.style.display = 'none'; hubRenderer.domElement.style.cursor = 'grab';
+    }
+    function onHubClick(e) {
+      if (!hubWorld) return;
+      const rect = e.target.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1; pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, hubCamera);
+      const subHits = raycaster.intersectObjects(Object.values(hubWorld.islandMeshes).filter(g => g.visible), true);
+      if (subHits.length) {
+        let obj = subHits[0].object; while (obj && !obj.userData.islandId) obj = obj.parent;
+        if (obj && obj.userData.href) { window.location.href = obj.userData.href; return; }
+      }
+      const allHits = raycaster.intersectObjects(hubWorld.group.children, true);
+      if (allHits.length && allHits[0].object.userData.isCastle) {
+        const target = sanitizeCastleUrl(appState.castleUrl);
+        window.open(target, '_blank', 'noopener,noreferrer');
+      }
+    }
+    function updateFloatingLabels() {
+      const layer = document.getElementById('hub-labels-layer');
+      if (!layer || !hubWorld || !hubCamera || !hubRenderer) return;
+      const w = hubRenderer.domElement.clientWidth, h = hubRenderer.domElement.clientHeight;
+      if (w <= 0 || h <= 0) return;
+      layer.innerHTML = appState.islands.filter(i => i.visible !== false).map(item => {
+        const mesh = hubWorld.islandMeshes[item.id]; if (!mesh) return '';
+        const off = item.labelOffset || { x: 0, y: 0, z: 0 };
+        const pos = mesh.position.clone().add(new THREE.Vector3(off.x, 3.55 * item.scale + off.y, off.z)).project(hubCamera);
+        if (pos.z > 1) return '';
+        return `<a class="island-pill-label" href="${item.href}" style="left:${(pos.x*0.5+0.5)*w}px;top:${(-pos.y*0.5+0.5)*h}px"><span class="island-pill-num">${item.num}</span>${item.short}</a>`;
+      }).join('');
+    }
 
-    <p>最新公告：<del>舊的規定</del> <ins>新規定自即日起實施</ins>。</p>
+    // Admin 70/30 Live Preview
+    let adminRenderer, adminScene, adminCamera, adminControls, adminWorld, adminGridHelper;
+    function initAdminScene() {
+      const wrap = document.getElementById('admin-mini-canvas-wrap');
+      const w = wrap.clientWidth || 640, h = wrap.clientHeight || 460;
+      adminScene = new THREE.Scene(); adminScene.background = new THREE.Color('#f4e8da'); adminScene.fog = new THREE.Fog('#f4e8da', 36, 86);
+      adminCamera = new THREE.PerspectiveCamera(40, w / h, 0.1, 180); adminCamera.position.set(0, 14, 34);
+      adminRenderer = new THREE.WebGLRenderer({ antialias: true }); adminRenderer.setSize(w, h);
+      adminRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); adminRenderer.shadowMap.enabled = true;
+      adminRenderer.toneMapping = THREE.ACESFilmicToneMapping; adminRenderer.toneMappingExposure = draftLayout.exposure;
+      wrap.innerHTML = ''; wrap.appendChild(adminRenderer.domElement);
+      adminControls = new THREE.OrbitControls(adminCamera, adminRenderer.domElement); adminControls.enableDamping = true; adminControls.maxPolarAngle = Math.PI * 0.48;
+      createWarmLights(adminScene);
+      adminGridHelper = new THREE.GridHelper(36, 18, 0xc99c7c, 0xdcc0a6); adminGridHelper.position.y = -0.6; adminGridHelper.visible = adminGridVisible;
+      adminScene.add(adminGridHelper); rebuildAdminWorld();
+    }
+    function rebuildAdminWorld() {
+      if (!adminScene) return;
+      if (adminWorld && adminWorld.group) adminScene.remove(adminWorld.group);
+      adminWorld = createIslandWorld(draftLayout, true); adminScene.add(adminWorld.group);
+      adminRenderer.toneMappingExposure = draftLayout.exposure;
+      document.getElementById('admin-exposure-badge').textContent = `曝光: ${draftLayout.exposure.toFixed(2)}`;
+    }
+    function setAdminCameraPreset(p) { if (!adminCamera || !adminControls) return; adminCamera.position.set(0, p==='overview'?38:18, p==='overview'?12:32); adminControls.target.set(0,0,1); adminControls.update(); }
+    function toggleAdminGrid() { adminGridVisible = !adminGridVisible; if (adminGridHelper) adminGridHelper.visible = adminGridVisible; document.getElementById('btn-grid-toggle').textContent = `格線: ${adminGridVisible?'開':'關'}`; }
+    function toggleMobileFrame() { adminMobileFrame = !adminMobileFrame; document.getElementById('admin-preview-pane').classList.toggle('mobile-frame-active', adminMobileFrame); document.getElementById('btn-mobile-frame').textContent = `375px 手機框: ${adminMobileFrame?'開':'關'}`; setTimeout(resizeAllScenes, 80); }
+    function resizeAllScenes() {
+      if (hubRenderer && hubCamera) { const w=document.getElementById('hub-canvas-wrap'); if(w.clientWidth>0&&w.clientHeight>0){hubCamera.aspect=w.clientWidth/w.clientHeight;hubCamera.updateProjectionMatrix();hubRenderer.setSize(w.clientWidth,w.clientHeight);} }
+      if (adminRenderer && adminCamera && document.getElementById('admin-overlay').style.display==='flex') { const w=document.getElementById('admin-mini-canvas-wrap'); if(w.clientWidth>0&&w.clientHeight>0){adminCamera.aspect=w.clientWidth/w.clientHeight;adminCamera.updateProjectionMatrix();adminRenderer.setSize(w.clientWidth,w.clientHeight);} }
+    }
 
-    <p>數學題：2<sup>3</sup> = 8 ； 化學題：CO<sub>2</sub> 是二氧化碳。</p>
+    // PIN & Admin Tabs
+    function openPinModal() { if (adminUnlocked) { openAdmin(); return; } document.getElementById('pin-input').value=''; document.getElementById('pin-error').textContent=''; document.getElementById('pin-modal').style.display='flex'; setTimeout(()=>document.getElementById('pin-input').focus(),60); }
+    function closePinModal() { document.getElementById('pin-modal').style.display='none'; }
+    function verifyPin() { if (document.getElementById('pin-input').value.trim()!==ADMIN_PIN) { document.getElementById('pin-error').textContent='密碼錯誤（預設：1234）'; return; } closePinModal(); adminUnlocked=true; openAdmin(); }
+    function openAdmin() { appState=loadState(); draftLayout=cloneDraftLayout(); undoStack=[]; redoStack=[]; document.getElementById('admin-overlay').style.display='flex'; if(!adminScene)setTimeout(()=>{initAdminScene();resizeAllScenes();},50); else{rebuildAdminWorld();setTimeout(resizeAllScenes,50);} switchAdminTab(adminTab); }
+    function closeAdmin() { document.getElementById('admin-overlay').style.display='none'; }
+    function lockAdmin() { adminUnlocked=false; closeAdmin(); showToast('已鎖定家長管理中心'); }
+    function switchAdminTab(tab) { adminTab=tab; document.querySelectorAll('.admin-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab)); renderAdminTabBody(); }
+    function pushUndo() { undoStack.push(JSON.stringify(draftLayout)); if(undoStack.length>25)undoStack.shift(); redoStack=[]; }
+    function undoDraft() { if(!undoStack.length)return; redoStack.push(JSON.stringify(draftLayout)); draftLayout=JSON.parse(undoStack.pop()); rebuildAdminWorld(); renderAdminTabBody(); }
+    function redoDraft() { if(!redoStack.length)return; undoStack.push(JSON.stringify(draftLayout)); draftLayout=JSON.parse(redoStack.pop()); rebuildAdminWorld(); renderAdminTabBody(); }
+    function resetLightingExposure() { pushUndo(); draftLayout.exposure=0.66; appState.exposure=0.66; saveState(); if(hubRenderer)hubRenderer.toneMappingExposure=0.66; rebuildAdminWorld(); if(adminTab==='layout')renderAdminTabBody(); showToast('已重置曝光為 0.66'); }
+    function nudgeBanner(axis, delta) { pushUndo(); draftLayout.banner[axis]=Number((draftLayout.banner[axis]+delta).toFixed(2)); rebuildAdminWorld(); renderAdminTabBody(); }
+    function resetBanner() { pushUndo(); draftLayout.banner={...DEFAULT_BANNER}; rebuildAdminWorld(); renderAdminTabBody(); }
+    function nudgeSubLabel(axis, delta) { pushUndo(); const t=draftLayout.islands.find(i=>i.id===selectedIslandId); if(!t)return; t.labelOffset=t.labelOffset||{x:0,y:0,z:0}; t.labelOffset[axis]=Number((t.labelOffset[axis]+delta).toFixed(2)); rebuildAdminWorld(); renderAdminTabBody(); }
+    function applyDraftToLive() {
+      appState.exposure=draftLayout.exposure; appState.rainbowBridges=draftLayout.rainbowBridges; appState.gridSnap=draftLayout.gridSnap;
+      appState.castleUrl=sanitizeCastleUrl(draftLayout.castleUrl);
+      appState.banner={...draftLayout.banner};
+      appState.islands=draftLayout.islands.map(i=>({...i,labelOffset:{...i.labelOffset}}));
+      saveState(); rebuildHubWorld(); showToast('已套用並儲存島嶼佈置！');
+    }
 
-    <p><small>※ 本網站保留最終活動解釋權。</small></p>
+    function renderAdminTabBody() {
+      const box = document.getElementById('admin-tab-body');
+      if (adminTab === 'approvals') {
+        box.innerHTML = appState.pending.length ? appState.pending.map(p => `<div class="clay-tile flex flex-col gap-2"><div class="flex justify-between text-sm font-black"><span>${p.title}</span><span class="text-amber-700">+${p.stars||0}⭐</span></div><div class="flex gap-1.5"><button class="clay-btn mint flex-1" onclick="approvePending('${p.id}')">核准</button><button class="clay-btn danger flex-1" onclick="rejectPending('${p.id}')">退回</button></div></div>`).join('') : '<div class="clay-tile text-sm font-bold text-[#755f8c]">目前沒有待審核任務。</div>';
+      } else if (adminTab === 'ledger') {
+        const filtered = (appState.ledger||[]).filter(l=>ledgerFilter==='all'||l.type===ledgerFilter);
+        box.innerHTML = `<div class="clay-tile text-center"><div class="text-xs font-bold text-[#755f8c]">目前星星餘額</div><div class="text-3xl font-black text-amber-700">⭐ ${appState.stars}</div></div><div class="clay-tile flex gap-1.5"><button class="clay-btn sky flex-1" onclick="exportLedgerCSV()">匯出 CSV</button><button class="clay-btn flex-1" onclick="exportBackupJSON()">備份 JSON</button></div><div class="clay-tile flex flex-col gap-1.5 max-h-56 overflow-y-auto">${filtered.map(l=>`<div class="flex justify-between text-xs border-b border-amber-100 pb-1"><span><strong>${l.label||l.title}</strong></span><span class="font-black">${l.delta>=0?'+':''}${l.delta}⭐</span></div>`).join('')}</div>`;
+      } else if (adminTab === 'settings') {
+        box.innerHTML = `<div class="clay-tile flex flex-col gap-2"><div class="font-black text-sm">新增日常任務</div><input id="new-task-title" placeholder="任務名稱" class="px-3 py-1.5 rounded-xl border text-sm" /><div class="flex gap-1.5"><input id="new-task-stars" type="number" min="1" value="2" class="w-20 px-3 py-1.5 rounded-xl border text-sm" /><button class="clay-btn mint flex-1" onclick="addTask()">新增任務</button></div></div>`;
+      } else if (adminTab === 'layout') {
+        const cur = draftLayout.islands.find(i => i.id === selectedIslandId) || draftLayout.islands[0];
+        const b = draftLayout.banner;
+        box.innerHTML = `
+          <div class="clay-tile flex flex-col gap-2 text-xs font-bold">
+            <div class="font-black text-sm">主堡網址（開新分頁）</div>
+            <input value="${draftLayout.castleUrl}" class="px-2.5 py-1.5 rounded-xl border text-xs" oninput="draftLayout.castleUrl=this.value" placeholder="index.html 或 https://..." />
+            <div class="text-[11px] text-[#755f8c]">清空或無效時會退回 index.html</div>
+          </div>
+          <div class="clay-tile flex flex-col gap-2 text-xs font-bold">
+            <div class="flex justify-between items-center"><span class="font-black text-sm">主堡緞帶牌</span><button class="clay-btn nudge-btn" onclick="resetBanner()">重置</button></div>
+            <input value="${b.line1}" class="px-2 py-1 rounded-xl border text-xs" oninput="draftLayout.banner.line1=this.value;rebuildAdminWorld()" placeholder="第一行文字" />
+            <input value="${b.line2}" class="px-2 py-1 rounded-xl border text-xs" oninput="draftLayout.banner.line2=this.value;rebuildAdminWorld()" placeholder="第二行文字" />
+            <div class="grid grid-cols-3 gap-1">
+              <button class="clay-btn nudge-btn" onclick="nudgeBanner('x',-0.3)">← 左</button>
+              <button class="clay-btn nudge-btn" onclick="nudgeBanner('y',0.25)">↑ 上</button>
+              <button class="clay-btn nudge-btn" onclick="nudgeBanner('x',0.3)">→ 右</button>
+              <button class="clay-btn nudge-btn" onclick="nudgeBanner('z',-0.3)">↙ 後</button>
+              <button class="clay-btn nudge-btn" onclick="nudgeBanner('y',-0.25)">↓ 下</button>
+              <button class="clay-btn nudge-btn" onclick="nudgeBanner('z',0.3)">↗ 前</button>
+            </div>
+          </div>
+          <div class="clay-tile flex flex-col gap-1.5">
+            <div class="font-black text-xs text-[#755f8c]">子島清單（01–05）</div>
+            ${draftLayout.islands.map(i=>`<div class="flex items-center justify-between gap-1 text-xs rounded-xl px-2 py-1 ${i.id===selectedIslandId?'bg-purple-100':'bg-white/70'}"><button class="font-bold text-left flex-1" onclick="selectedIslandId='${i.id}';renderAdminTabBody()">${i.label}</button><button class="clay-btn nudge-btn" onclick="toggleIslandVisibility('${i.id}')">${i.visible!==false?'開':'關'}</button></div>`).join('')}
+          </div>
+          <div class="clay-tile flex flex-col gap-2 text-xs font-bold">
+            <div class="font-black text-sm">${cur.num} 標籤文字與微調</div>
+            <input value="${cur.short}" class="px-2 py-1 rounded-xl border text-xs" oninput="const t=draftLayout.islands.find(i=>i.id===selectedIslandId);if(t)t.short=this.value;" />
+            <div class="grid grid-cols-3 gap-1">
+              <button class="clay-btn nudge-btn" onclick="nudgeSubLabel('x',-0.4)">← 左</button>
+              <button class="clay-btn nudge-btn" onclick="nudgeSubLabel('y',0.3)">↑ 上</button>
+              <button class="clay-btn nudge-btn" onclick="nudgeSubLabel('x',0.4)">→ 右</button>
+              <button class="clay-btn nudge-btn" onclick="nudgeSubLabel('z',-0.4)">↙ 後</button>
+              <button class="clay-btn nudge-btn" onclick="nudgeSubLabel('y',-0.3)">↓ 下</button>
+              <button class="clay-btn nudge-btn" onclick="nudgeSubLabel('z',0.4)">↗ 前</button>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 pt-1">
+              <button class="clay-btn" onclick="undoDraft()">復原</button>
+              <button class="clay-btn" onclick="redoDraft()">重做</button>
+            </div>
+            <button class="clay-btn mint w-full" onclick="applyDraftToLive()">✅ 套用儲存</button>
+          </div>`;
+      }
+    }
+    function toggleIslandVisibility(id) { pushUndo(); const t=draftLayout.islands.find(i=>i.id===id); if(!t)return; t.visible=t.visible===false; rebuildAdminWorld(); renderAdminTabBody(); }
+    function approvePending(id) { const i=appState.pending.findIndex(p=>p.id===id); if(i===-1)return; const p=appState.pending.splice(i,1)[0]; appState.stars+=(p.stars||0); appState.ledger.unshift({id:'l'+Date.now(),type:'earn',label:`核准：${p.title}`,delta:p.stars||0,time:nowStr()}); saveState(); renderAdminTabBody(); }
+    function rejectPending(id) { appState.pending=appState.pending.filter(p=>p.id!==id); saveState(); renderAdminTabBody(); }
+    function addTask() { const title=document.getElementById('new-task-title').value.trim(), stars=Math.max(1,parseInt(document.getElementById('new-task-stars').value,10)||1); if(!title)return; appState.tasks.push({id:'t'+Date.now(),title,stars}); saveState(); renderAdminTabBody(); }
+    function exportLedgerCSV() { const rows=[['時間','類型','項目','星星'],...(appState.ledger||[]).map(l=>[l.time,l.type,l.label||'',l.delta])]; const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv;charset=utf-8;'})); a.download='lexis_ledger.csv'; a.click(); }
+    function exportBackupJSON() { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(appState,null,2)],{type:'application/json'})); a.download='lexis_backup.json'; a.click(); }
 
-    <!-- 2. 主要內容 -->
-    <main id="section3">
-      <!-- 獨立的一篇文章 -->
-      <article>
-        <hgroup>
-          <h2>在家自製香氣濃郁的經典台式手切滷肉飯</h2>
-          <p>只需要準備簡單的五花肉與醬料慢慢燉煮即可完成</p>
-        </hgroup>
-
-        <section>
-          <h3>第一步：準備材料</h3>
-          <ul>
-            <li>豬五花肉：600克（帶皮，切成小條狀）</li>
-            <li>紅蔥頭：50克（切碎）</li>
-            <li>蒜頭：3瓣（切碎）</li>
-            <li>冰糖：1大匙</li>
-            <li>醬油：80毫升</li>
-            <li>米酒：50毫升</li>
-            <li>水：500毫升</li>
-            <li>五香粉與白胡椒粉：少許...</li>
-          </ul>
-        </section>
-
-        <section>
-          <h3>第二步：切肉</h3>
-          <p>
-            將豬五花肉放入冷凍庫冰凍1小時至稍微變硬，接著用刀切成約1公分的細條或小丁。
-          </p>
-        </section>
-        <!-- 旁邊的補充資訊 -->
-        <aside>
-          <h3>作者簡介</h3>
-          <p>小明，擁有十年經驗的專業主廚。</p>
-        </aside>
-      </article>
-    </main>
-
-    <img
-      src="https://media.istockphoto.com/id/1350569402/photo/braised-meat-over-cooked-rice-famous-and-delicious-street-food-in-taiwan.jpg"
-      alt="滷肉飯"
-    />
-    <figcaption>圖一：美味的滷肉飯。</figcaption>
-
-    <!-- 3. 底部資訊 -->
-    <footer>
-      <p>© 2026 美味食譜網 版權所有</p>
-    </footer>
-  </body>
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.elapsedTime;
+      if (hubWorld && hubRenderer && hubScene && hubCamera) {
+        appState.islands.forEach((item, idx) => { const m=hubWorld.islandMeshes[item.id]; if(!m)return; m.position.y += ((item.y + Math.sin(t*1.1+idx)*0.2 + (hoveredIslandId===item.id?0.55:0)) - m.position.y)*0.12; });
+        hubControls.update(); hubRenderer.render(hubScene, hubCamera); updateFloatingLabels();
+      }
+      if (adminRenderer && adminScene && adminCamera && document.getElementById('admin-overlay').style.display==='flex') {
+        adminControls.update(); adminRenderer.render(adminScene, adminCamera);
+      }
+    }
+    window.addEventListener('load', () => { refreshHubBadges(); initHubScene(); animate(); });
+  </script>
+</body>
 </html>
