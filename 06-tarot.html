@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>06 運勢魔法屋</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #f6e7d4; --bg-mid: #f0d7c2; --bg-bot: #e6c3a8;
+      --ink: #3c2f4a; --muted: #755f8c;
+      --clay-shadow: 0 12px 26px rgba(74, 52, 98, 0.14), inset 0 2px 0 rgba(255, 255, 255, 0.85);
+      --clay-btn: 0 6px 0 rgba(96, 70, 124, 0.18), 0 10px 18px rgba(74, 52, 98, 0.12), inset 0 2px 0 rgba(255, 255, 255, 0.85);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; min-height: 100vh;
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif; color: var(--ink);
+      background: linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+    }
+    .clay-card {
+      background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(12px);
+      border: 3px solid rgba(255, 255, 255, 0.96); border-radius: 26px;
+      box-shadow: var(--clay-shadow);
+    }
+    .clay-tile {
+      background: rgba(255, 255, 255, 0.92); border: 2.5px solid #fff;
+      border-radius: 20px; padding: 14px;
+      box-shadow: 0 6px 16px rgba(74, 52, 98, 0.08), inset 0 2px 0 rgba(255, 255, 255, 0.92);
+    }
+    .clay-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 15px; border: 2px solid #fff;
+      background: linear-gradient(180deg, #fff 0%, #f1e9fb 100%);
+      color: var(--ink); font-weight: 700; font-size: 0.86rem; cursor: pointer;
+      box-shadow: var(--clay-btn); transition: transform 0.14s ease; user-select: none; text-decoration: none;
+    }
+    .clay-btn:hover { transform: translateY(-2px); }
+    .clay-btn:active { transform: translateY(2px); }
+    .clay-btn.active-tool { background: linear-gradient(180deg, #7f57c2 0%, #5e3b9c 100%); color: #fff; }
+    .clay-btn.pink { background: linear-gradient(180deg, #ffd4e5 0%, #f4a4c5 100%); color: #4b1f35; }
+    .clay-btn.sky { background: linear-gradient(180deg, #d3ecff 0%, #9fd0f7 100%); color: #1f3d5c; }
+    .clay-btn.mint { background: linear-gradient(180deg, #d6f5e3 0%, #9ce0b9 100%); color: #1d4a32; }
+    .clay-btn.gold { background: linear-gradient(180deg, #fff0ba 0%, #f6cf6b 100%); color: #543b08; }
+    .mini-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800;
+      background: rgba(255, 255, 255, 0.94); border: 1.5px solid rgba(117, 95, 140, 0.22);
+    }
+    #toast-container {
+      position: fixed; top: 68px; right: 16px; z-index: 150;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    .toast-msg {
+      padding: 10px 16px; border-radius: 16px; background: rgba(54, 38, 74, 0.94);
+      color: #fff; font-weight: 700; font-size: 0.86rem; box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+    }
+
+    /* Header mobile-friendly alignment (same style as 01-stamp.html) */
+    .tarot-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 2px solid #fef3c7; }
+    .tarot-title-group { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; flex-wrap: wrap; }
+    @media (max-width: 480px) {
+      .tarot-title-text { font-size: 1rem !important; }
+      .tarot-back-btn { padding: 6px 10px !important; font-size: 0.76rem !important; white-space: nowrap; flex-shrink: 0; }
+    }
+
+    /* Two-row stage: Guardian cat on top row, 3 tarot cards on second row */
+    .tarot-stage {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 16px; padding: 12px 0;
+    }
+    .tarot-cards-row {
+      display: flex; flex-wrap: nowrap; align-items: center; justify-content: center;
+      gap: 16px; perspective: 1000px; width: 100%;
+    }
+    .tarot-slot {
+      width: 148px; height: 218px; position: relative; cursor: pointer; flex-shrink: 0;
+      transform-style: preserve-3d; transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tarot-slot:hover:not(.flipped) { transform: translateY(-6px) rotateZ(-1deg); }
+    .tarot-slot.flipped { transform: rotateY(180deg); }
+    .tarot-slot.active-glow { filter: drop-shadow(0 0 14px rgba(246, 207, 107, 0.85)); }
+    .tarot-face {
+      position: absolute; inset: 0; border-radius: 20px; border: 3.5px solid #fff;
+      backface-visibility: hidden; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 10px; text-align: center;
+      box-shadow: 0 10px 22px rgba(74, 52, 98, 0.14);
+    }
+    .tarot-back {
+      background: linear-gradient(155deg, #d7c7f2 0%, #c1aee8 50%, #f4c6d8 100%);
+      color: #fff;
+    }
+    .tarot-back-inner {
+      width: 100%; height: 100%; border-radius: 14px; border: 2px dashed rgba(255,255,255,0.85);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    }
+    .tarot-front {
+      transform: rotateY(180deg);
+      background: linear-gradient(180deg, #fffdf9 0%, #fdf2e6 100%);
+    }
+    .cat-art {
+      width: 78px; height: 78px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.3rem; border: 3px solid #fff;
+      box-shadow: 0 4px 10px rgba(74,52,98,0.12);
+    }
+
+    /* Center Guardian Cat (Socks / Tuxedo Cat) */
+    .guardian-wrap {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; width: 100%; cursor: pointer; user-select: none;
+    }
+    .guardian-bubble {
+      margin-bottom: 8px; padding: 6px 14px; border-radius: 16px;
+      background: #fff; border: 2px solid #f4a4c5; color: #5b2c46;
+      font-size: 0.78rem; font-weight: 800; max-width: 240px; text-align: center;
+      box-shadow: 0 4px 12px rgba(74,52,98,0.1);
+      animation: floatBob 2.8s ease-in-out infinite;
+    }
+    .guardian-cat {
+      width: 92px; height: 92px; border-radius: 999px;
+      background: linear-gradient(180deg, #f8e6d4 0%, #e9c9a9 100%);
+      border: 4px solid #fff; box-shadow: var(--clay-shadow);
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.2s ease;
+    }
+    .guardian-cat:hover { transform: scale(1.08); }
+    .guardian-cat:active { transform: scale(0.95); }
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    @media (max-width: 640px) {
+      .tarot-cards-row { gap: 10px; }
+      .tarot-slot { width: 100px; height: 150px; }
+      .cat-art { width: 50px; height: 50px; font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-5">
+  <div id="toast-container"></div>
+  <div class="max-w-4xl mx-auto clay-card p-4 sm:p-6">
+    <div class="tarot-header">
+      <div class="tarot-title-group">
+        <span class="text-xl sm:text-2xl shrink-0">🔮</span>
+        <h1 class="tarot-title-text text-lg sm:text-xl font-black leading-tight">06 運勢魔法屋</h1>
+        <span class="mini-badge">今日已抽 <span id="today-count">0</span>/3</span>
+      </div>
+      <a class="clay-btn tarot-back-btn" href="index.html">← 回島嶼</a>
+    </div>
+
+    <!-- Mode Tabs -->
+    <div class="flex flex-wrap gap-2 mb-4">
+      <button id="tab-single" class="clay-btn active-tool" onclick="switchMode('single')">✨ 單張今日運勢</button>
+      <button id="tab-spread" class="clay-btn" onclick="switchMode('spread')">🌙 三張貓咪牌陣</button>
+      <button id="tab-diary" class="clay-btn" onclick="switchMode('diary')">📖 占卜小日記</button>
+    </div>
+
+    <!-- Stage Panel (Single & Spread) -->
+    <section id="panel-play">
+      <div class="clay-tile mb-4">
+        <p id="stage-hint" class="text-center text-xs sm:text-sm font-bold text-[#755f8c] mb-2">
+          閉上眼睛想一件開心的事，點選一張貓咪塔羅牌吧！
+        </p>
+
+        <div id="tarot-stage" class="tarot-stage"></div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2 mt-3">
+          <button class="clay-btn gold" onclick="shuffleDeck()">🔀 重新洗牌</button>
+          <button class="clay-btn sky" onclick="speakReading()">🔊 唸給我聽</button>
+        </div>
+      </div>
+
+      <!-- Reading Card -->
+      <div id="reading-area" class="hidden clay-tile border-amber-200 bg-amber-50/60">
+        <div id="reading-content" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- Diary Panel -->
+    <section id="panel-diary" class="hidden">
+      <div class="clay-tile">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-black text-base">📖 我的貓咪占卜小日記</h2>
+          <button class="clay-btn" onclick="clearDiary()">🗑️ 清空紀錄</button>
+        </div>
+        <div id="diary-list" class="space-y-2 text-sm"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const TAROT_KEY = 'lexis_magical_island_06_tarot_v1';
+    const CAT_TIPS = [
+      '選一張最有感覺的牌吧～喵',
+      '深呼吸，今天會有小驚喜喔！',
+      '點一下翻開你的貓咪魔法卡吧！',
+      '不管抽到哪一張，都是很棒的一天♪',
+      '襪子正在幫你吹送好運氣～'
+    ];
+
+    const DECK = [
+      {
+        id: 'sun_rush', name: '太陽貓', cat: 'Rush', coat: '純橘貓', icon: '☀️',
+        bg: '#ffefc2', color: '奶油橘', item: '金色小鈴鐺',
+        msg: '今天像 Rush 一樣充滿陽光！主動跟家人說聲早安或分享笑容，快樂會加倍喔！',
+        task: '對家人或朋友大聲說「早安，你今天好棒！」'
+      },
+      {
+        id: 'moon_cotton', name: '月亮貓', cat: '棉花糖', coat: '藍雙色布偶貓', icon: '🌙',
+        bg: '#e5dcf9', color: '薰衣草紫', item: '軟軟小抱枕',
+        msg: '今天適合溫柔地照顧自己，像棉花糖一樣安靜享受繪本、音樂或午睡時光。',
+        task: '挑一本喜歡的繪本，安靜看 10 分鐘'
+      },
+      {
+        id: 'star_socks', name: '星星貓', cat: '襪子', coat: '黑多乳牛貓', icon: '⭐',
+        bg: '#fff4cf', color: '閃亮金', item: '彩色貼紙',
+        msg: '襪子看見你眼中閃閃發亮！今天勇敢許一個小小願望，你一定做得到！',
+        task: '在紙上畫一顆大星星，寫下今天最想做的事'
+      },
+      {
+        id: 'heart_rush', name: '愛心貓', cat: 'Rush', coat: '純橘貓', icon: '💗',
+        bg: '#ffe0ec', color: '草莓粉', item: '小愛心髮夾',
+        msg: '今天會有滿滿的愛圍繞著你，記得給身邊最愛的人一個大大的擁抱！',
+        task: '抱抱爸爸媽媽（或家裡的貓咪）10 秒鐘'
+      },
+      {
+        id: 'clover_cotton', name: '幸運草貓', cat: '棉花糖', coat: '藍雙色布偶貓', icon: '🍀',
+        bg: '#dcf5e6', color: '薄荷綠', item: '綠色水壺',
+        msg: '好運氣像小嫩芽一樣悄悄發芽！今天多喝溫開水、吃青菜，身體會更有魔法！',
+        task: '喝一杯溫開水，跟自己說「我好健康！」'
+      },
+      {
+        id: 'rainbow_socks', name: '彩虹貓', cat: '襪子', coat: '黑多乳牛貓', icon: '🌈',
+        bg: '#dff0ff', color: '晴空藍', item: '彩色蠟筆',
+        msg: '襪子說今天適合發揮創意！不管是畫畫、玩拼圖還是堆積木，都能做出超棒作品！',
+        task: '用 3 種以上的顏色畫出今天的心情'
+      }
+    ];
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+    function loadTarot() {
+      try {
+        const d = JSON.parse(localStorage.getItem(TAROT_KEY) || 'null') || {};
+        return {
+          today: d.today || todayKey(),
+          todayCount: d.today === todayKey() ? (d.todayCount || 0) : 0,
+          diary: Array.isArray(d.diary) ? d.diary : []
+        };
+      } catch { return { today: todayKey(), todayCount: 0, diary: [] }; }
+    }
+    function saveTarot(s) { localStorage.setItem(TAROT_KEY, JSON.stringify(s)); }
+    function showToast(m) {
+      const b = document.getElementById('toast-container'), e = document.createElement('div');
+      e.className = 'toast-msg'; e.textContent = m; b.appendChild(e);
+      setTimeout(() => { e.style.opacity = '0'; setTimeout(() => e.remove(), 220); }, 2000);
+    }
+
+    let mode = 'single'; // 'single' | 'spread' | 'diary'
+    let currentCards = [];
+    let flippedIdx = [];
+    let tipIdx = 0;
+
+    function updateBadge() {
+      const s = loadTarot();
+      document.getElementById('today-count').textContent = s.todayCount;
+    }
+
+    function switchMode(m) {
+      mode = m;
+      ['single', 'spread', 'diary'].forEach(k => {
+        document.getElementById('tab-' + k).classList.toggle('active-tool', k === m);
+      });
+      document.getElementById('panel-play').classList.toggle('hidden', m === 'diary');
+      document.getElementById('panel-diary').classList.toggle('hidden', m !== 'diary');
+      if (m === 'diary') { renderDiary(); return; }
+      document.getElementById('stage-hint').textContent =
+        m === 'single'
+          ? '閉上眼睛想一件開心的事，點選一張貓咪塔羅牌吧！'
+          : '依序翻開 3 張貓咪牌：過去的魔法 → 現在的心情 → 給未來的建議';
+      shuffleDeck();
+    }
+
+    function shuffleDeck() {
+      const pool = [...DECK].sort(() => Math.random() - 0.5);
+      currentCards = pool.slice(0, 3);
+      flippedIdx = [];
+      document.getElementById('reading-area').classList.add('hidden');
+      renderStage();
+    }
+
+    // Socks (黑多乳牛貓) SVG avatar with wizard hat
+    function guardianCatHtml() {
+      return `
+        <div class="guardian-wrap" onclick="pokeGuardian()">
+          <div id="guardian-bubble" class="guardian-bubble">${CAT_TIPS[tipIdx % CAT_TIPS.length]}</div>
+          <div class="guardian-cat" title="點我給提示">
+            <svg width="68" height="68" viewBox="0 0 64 64" fill="none">
+              <!-- Ears (Black) -->
+              <path d="M16 26 L12 10 L26 18 Z" fill="#26242b" stroke="#fff" stroke-width="2"/>
+              <path d="M48 26 L52 10 L38 18 Z" fill="#26242b" stroke="#fff" stroke-width="2"/>
+              <!-- Inner Ears (Pink) -->
+              <path d="M17.5 23 L15 14 L23 19 Z" fill="#f4b6c8"/>
+              <path d="M46.5 23 L49 14 L41 19 Z" fill="#f4b6c8"/>
+              <!-- Head (Black Tuxedo Base) -->
+              <circle cx="32" cy="36" r="20" fill="#26242b" stroke="#fff" stroke-width="2.5"/>
+              <!-- White Tuxedo Muzzle & Forehead Blaze -->
+              <path d="M32 22 L24 38 C20 42 22 54 32 54 C42 54 44 42 40 38 Z" fill="#ffffff"/>
+              <!-- Amber Eyes (#d9b44a matching 04-cats.html) -->
+              <circle cx="24" cy="36" r="3.2" fill="#d9b44a"/>
+              <circle cx="40" cy="36" r="3.2" fill="#d9b44a"/>
+              <circle cx="24" cy="36" r="1.4" fill="#26242b"/>
+              <circle cx="40" cy="36" r="1.4" fill="#26242b"/>
+              <!-- Nose & Mouth -->
+              <path d="M29.5 42.5 L34.5 42.5 L32 45 Z" fill="#f4a4c5"/>
+              <path d="M29 46.5 Q32 49 35 46.5" stroke="#3c2f4a" stroke-width="1.8" stroke-linecap="round"/>
+              <!-- Blush -->
+              <circle cx="19.5" cy="41.5" r="2.8" fill="#f4b6c8" opacity="0.65"/>
+              <circle cx="44.5" cy="41.5" r="2.8" fill="#f4b6c8" opacity="0.65"/>
+              <!-- Wizard Hat -->
+              <path d="M21 17 L32 3 L43 17 Z" fill="#7f57c2" stroke="#fff" stroke-width="2"/>
+              <path d="M18 17.5 Q32 21 46 17.5" stroke="#f6cf6b" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="32" cy="3" r="2.6" fill="#f6cf6b"/>
+            </svg>
+          </div>
+          <span class="text-[11px] font-black text-[#755f8c] mt-1">占卜師・襪子</span>
+        </div>`;
+    }
+
+    function pokeGuardian() {
+      tipIdx = (tipIdx + 1) % CAT_TIPS.length;
+      const b = document.getElementById('guardian-bubble');
+      if (b) b.textContent = CAT_TIPS[tipIdx];
+    }
+
+    function renderStage() {
+      const stage = document.getElementById('tarot-stage');
+      const labels = ['過去魔法', '現在心情', '建議方向'];
+      const cardsHtml = currentCards.map((c, idx) => {
+        const isOpen = flippedIdx.includes(idx);
+        return `
+          <div class="tarot-slot ${isOpen ? 'flipped active-glow' : ''}" onclick="flipCard(${idx})">
+            <div class="tarot-face tarot-back">
+              <div class="tarot-back-inner">
+                <div class="text-2xl">✦</div>
+                <div class="text-xs font-black tracking-widest">CAT TAROT</div>
+                <div class="text-[10px] font-bold opacity-90">${mode === 'spread' ? labels[idx] : '點我翻牌'}</div>
+                <div class="text-xl">🐾</div>
+              </div>
+            </div>
+            <div class="tarot-face tarot-front">
+              <div class="text-[10px] font-black text-[#755f8c] mb-1">${mode === 'spread' ? labels[idx] : '今日運勢'}</div>
+              <div class="cat-art" style="background:${c.bg}">${c.icon}</div>
+              <div class="font-black text-sm mt-2 text-[#3c2f4a]">${c.name}</div>
+              <div class="text-[11px] font-bold text-[#c06b88]">${c.cat}（${c.coat}）</div>
+            </div>
+          </div>`;
+      }).join('');
+
+      stage.innerHTML = `${guardianCatHtml()}<div class="tarot-cards-row">${cardsHtml}</div>`;
+    }
+
+    function flipCard(idx) {
+      if (mode === 'single' && flippedIdx.length > 0 && !flippedIdx.includes(idx)) {
+        showToast('單張模式已抽牌囉！按「重新洗牌」可以再抽一次');
+        return;
+      }
+      if (flippedIdx.includes(idx)) return;
+      flippedIdx.push(idx);
+      renderStage();
+
+      const s = loadTarot();
+      if (mode === 'single' || flippedIdx.length === 3) {
+        s.todayCount = (s.todayCount || 0) + 1;
+        saveTarot(s);
+        updateBadge();
+      }
+      renderReading();
+    }
+
+    function renderReading() {
+      const area = document.getElementById('reading-area');
+      const box = document.getElementById('reading-content');
+      area.classList.remove('hidden');
+      const labels = ['過去的魔法', '現在的心情', '給未來的建議'];
+      box.innerHTML = flippedIdx.map(i => {
+        const c = currentCards[i];
+        return `
+          <div class="p-3 rounded-2xl bg-white/90 border-2 border-amber-100">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <div class="font-black text-base">${c.icon} ${c.name}・${c.cat} ${mode === 'spread' ? `<span class="mini-badge">${labels[i]}</span>` : ''}</div>
+              <div class="flex gap-1.5">
+                <span class="mini-badge">幸運色：${c.color}</span>
+                <span class="mini-badge">幸運物：${c.item}</span>
+              </div>
+            </div>
+            <p class="text-sm font-bold text-[#4a3753] leading-relaxed">「${c.msg}」</p>
+            <div class="mt-2 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-amber-100">
+              <span class="text-xs font-black text-amber-700">⭐ 今日小任務：${c.task}</span>
+              <button class="clay-btn pink !py-1 !px-3 !text-xs" onclick="saveToDiary('${c.id}')">+ 記下好心情</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function saveToDiary(cardId) {
+      const c = DECK.find(x => x.id === cardId); if (!c) return;
+      const s = loadTarot();
+      const d = new Date();
+      s.diary.unshift({
+        date: `${d.getMonth()+1}/${d.getDate()}`,
+        icon: c.icon, name: c.name, cat: c.cat, msg: c.msg
+      });
+      if (s.diary.length > 20) s.diary = s.diary.slice(0, 20);
+      saveTarot(s);
+      showToast(`已把「${c.name}」記進占卜小日記！`);
+    }
+
+    function renderDiary() {
+      const s = loadTarot();
+      const box = document.getElementById('diary-list');
+      box.innerHTML = s.diary.length
+        ? s.diary.map(item => `
+            <div class="flex items-start gap-2 py-2 border-b border-amber-100 last:border-0">
+              <span class="mini-badge shrink-0">${item.date}</span>
+              <div>
+                <div class="font-black">${item.icon} ${item.name}（${item.cat}）</div>
+                <div class="text-xs font-bold text-[#755f8c]">${item.msg}</div>
+              </div>
+            </div>`).join('')
+        : '<div class="text-[#755f8c] font-bold">還沒有紀錄喔！快去抽一張貓咪塔羅牌吧～</div>';
+    }
+
+    function clearDiary() {
+      const s = loadTarot(); s.diary = []; saveTarot(s); renderDiary(); showToast('已清空占卜小日記');
+    }
+
+    function speakReading() {
+      if (!flippedIdx.length) { showToast('請先翻開一張牌喔！'); return; }
+      const text = flippedIdx.map(i => {
+        const c = currentCards[i];
+        return `${c.name}，${c.cat}。${c.msg} 今日小任務：${c.task}`;
+      }).join('。');
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'zh-TW'; u.rate = 0.95;
+        window.speechSynthesis.speak(u);
+      } else {
+        showToast('這個瀏覽器暫不支援語音唸讀');
+      }
+    }
+
+    updateBadge();
+    shuffleDeck();
+  </script>
+</body>
+</html>

@@ -44,6 +44,7 @@
     .clay-btn.sky { background: linear-gradient(180deg, #d3ecff 0%, #9fd0f7 100%); color: #1f3d5c; }
     .clay-btn.mint { background: linear-gradient(180deg, #d6f5e3 0%, #9ce0b9 100%); color: #1d4a32; }
     .clay-btn.gold { background: linear-gradient(180deg, #fff0ba 0%, #f6cf6b 100%); color: #543b08; }
+    .clay-btn.lavender { background: linear-gradient(180deg, #ebe0ff 0%, #cbb7f0 100%); color: #3c2666; }
     .clay-btn.danger { background: linear-gradient(180deg, #ffe0e0 0%, #f7a6a6 100%); color: #5e1b1b; }
     .mini-badge {
       display: inline-flex; align-items: center; gap: 4px;
@@ -72,7 +73,7 @@
       mix-blend-mode: soft-light;
     }
     #hub-stage {
-      position: relative; width: 100%; height: calc(100vh - 96px); min-height: 520px;
+      position: relative; width: 100%; height: calc(100vh - 96px); min-height: 540px;
       border-radius: 30px; overflow: hidden; border: 4px solid rgba(255, 255, 255, 0.92);
       box-shadow: var(--clay-shadow); touch-action: none;
       background: linear-gradient(165deg, #f5ece1 0%, #f3e4d7 55%, #f0dfd1 100%);
@@ -100,8 +101,25 @@
       font-size: 0.84rem; font-weight: 700; transform: translate(-50%, -125%); white-space: nowrap;
     }
     .hub-island-dock {
-      position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
-      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 96%; z-index: 20;
+      position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      max-width: 96%; z-index: 20;
+    }
+    .hub-dock-row {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px; width: fit-content; max-width: 100%;
+    }
+    .hub-dock-row .clay-btn {
+      padding: 7px 10px; font-size: 0.78rem; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+    }
+    .hub-custom-row {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+    }
+    @media (max-width: 520px) {
+      .hub-island-dock { width: calc(100% - 12px); max-width: calc(100% - 12px); bottom: 10px; }
+      .hub-dock-row { width: 100%; gap: 4px; }
+      .hub-dock-row .clay-btn { padding: 6px 4px; font-size: 0.66rem; letter-spacing: -0.02em; gap: 3px; border-radius: 12px; }
     }
     #admin-overlay {
       position: fixed; inset: 0; z-index: 80; display: none; flex-direction: column;
@@ -219,15 +237,17 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'lexis_magical_island_v5_state';
+    const STORAGE_KEY = 'lexis_magical_island_v6_state';
+    const LEGACY_STORAGE_KEY = 'lexis_magical_island_v5_state';
     const DEFAULT_PIN = '1234';
     const DEFAULT_BANNER = { line1: "Lexi's", line2: "Magical Island", x: 0, y: 0.45, z: 8.6 };
     const ISLAND_DEFS = [
-      { id: 'checkins', num: '01', icon: '📒', btnClass: '', href: '01-stamp.html', short: '乖寶寶魔法集點卡', label: '01 乖寶寶魔法集點卡', x: -10.6, y: 3.4, z: -4.2, scale: 1.0, color: '#f2c8d8', visible: true, labelOffset: { x: 0, y: 0, z: 0 } },
-      { id: 'rewards', num: '02', icon: '🎁', btnClass: 'pink', href: '02-gift.html', short: '夢幻禮物屋', label: '02 夢幻禮物屋', x: 11.2, y: 3.1, z: -3.6, scale: 1.0, color: '#f6d8c0', visible: true, labelOffset: { x: 0, y: 0, z: 0 } },
-      { id: 'garden', num: '03', icon: '🥕', btnClass: 'mint', href: '03-farm.html', short: '蔬果魔法樂園', label: '03 蔬果魔法樂園', x: -14.2, y: -0.6, z: 3.6, scale: 0.98, color: '#9bc68a', visible: true, labelOffset: { x: 0, y: 0, z: 0 } },
-      { id: 'cats', num: '04', icon: '🐱', btnClass: 'sky', href: '04-cats.html', short: '貓咪冒險屋', label: '04 貓咪冒險屋', x: -8.6, y: -1.8, z: 10.6, scale: 1.04, color: '#f4c5d2', visible: true, labelOffset: { x: 0, y: 0, z: 0 } },
-      { id: 'puzzles', num: '05', icon: '🧩', btnClass: 'gold', href: '05-puzzle.html', short: '拼圖魔法屋', label: '05 拼圖魔法屋', x: 10.6, y: -1.2, z: 8.6, scale: 1.02, color: '#d2c2ec', visible: true, labelOffset: { x: 0, y: 0, z: 0 } }
+      { id: 'checkins', num: '01', icon: '📒', btnClass: '', href: '01-stamp.html', short: '集點卡', label: '01 集點卡', x: -10.6, y: 3.4, z: -4.2, scale: 1.0, color: '#f2c8d8', visible: true, labelOffset: { x: 0, y: 0, z: 0 } },
+      { id: 'rewards', num: '02', icon: '🎁', btnClass: 'pink', href: '02-gift.html', short: '禮物屋', label: '02 禮物屋', x: 11.2, y: 3.1, z: -3.6, scale: 1.0, color: '#f6d8c0', visible: true, labelOffset: { x: 0, y: 0, z: 0 } },
+      { id: 'garden', num: '03', icon: '🥕', btnClass: 'mint', href: '03-farm.html', short: '蔬果樂園', label: '03 蔬果樂園', x: -14.2, y: -0.6, z: 3.6, scale: 0.98, color: '#9bc68a', visible: true, labelOffset: { x: 0, y: 0, z: 0 } },
+      { id: 'cats', num: '04', icon: '🐱', btnClass: 'sky', href: '04-cats.html', short: '貓咪屋', label: '04 貓咪屋', x: -8.6, y: -1.8, z: 10.6, scale: 1.04, color: '#f4c5d2', visible: true, labelOffset: { x: 0, y: 0, z: 0 } },
+      { id: 'puzzles', num: '05', icon: '🧩', btnClass: 'gold', href: '05-puzzle.html', short: '拼圖屋', label: '05 拼圖屋', x: 10.6, y: -1.2, z: 8.6, scale: 1.02, color: '#d2c2ec', visible: true, labelOffset: { x: 0, y: 0, z: 0 } },
+      { id: 'tarot', num: '06', icon: '🔮', btnClass: 'lavender', href: '06-tarot.html', short: '運勢魔法屋', label: '06 運勢魔法屋', x: 0.2, y: 2.6, z: -11.4, scale: 1.0, color: '#cbb7f0', visible: true, labelOffset: { x: 0, y: 0, z: 0 } }
     ];
     const DEFAULT_STATE = {
       stars: 18, exposure: 0.66, rainbowBridges: true, gridSnap: true,
@@ -264,15 +284,18 @@
     }
     function loadState() {
       try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        const rawStr = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY) || 'null';
+        const raw = JSON.parse(rawStr);
         const merged = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), raw || {});
         merged.banner = Object.assign({ ...DEFAULT_BANNER }, merged.banner || {});
         merged.castleUrl = sanitizeUrl(merged.castleUrl, 'index.html');
         if (!/^\d{4}$/.test(String(merged.adminPin || ''))) merged.adminPin = DEFAULT_PIN;
-        if (!Array.isArray(merged.islands) || merged.islands.length !== 5) merged.islands = ISLAND_DEFS.map(d => ({ ...d, labelOffset: { ...d.labelOffset } }));
-        merged.islands = merged.islands.map(isl => {
-          const def = ISLAND_DEFS.find(d => d.id === isl.id);
-          const m = Object.assign({}, def || {}, isl, { labelOffset: Object.assign({ x: 0, y: 0, z: 0 }, (isl && isl.labelOffset) || {}) });
+        const savedList = Array.isArray(merged.islands) ? merged.islands : [];
+        merged.islands = ISLAND_DEFS.map(def => {
+          const found = savedList.find(x => x && x.id === def.id);
+          const m = Object.assign({}, def, found || {}, {
+            labelOffset: Object.assign({ x: 0, y: 0, z: 0 }, (found && found.labelOffset) || {})
+          });
           m.label = `${m.num} ${m.short}`;
           return m;
         });
@@ -297,7 +320,13 @@
         customButtons: (appState.customButtons || []).map(b => ({ ...b }))
       };
     }
-    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); refreshHubBadges(); renderHubDock(); }
+    function saveState() {
+      const payload = JSON.stringify(appState);
+      localStorage.setItem(STORAGE_KEY, payload);
+      localStorage.setItem(LEGACY_STORAGE_KEY, payload);
+      refreshHubBadges();
+      renderHubDock();
+    }
     function nowStr() {
       const d = new Date();
       return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
@@ -309,17 +338,25 @@
     function renderHubDock() {
       const dock = document.getElementById('hub-island-dock');
       if (!dock) return;
-      const islandBtns = appState.islands
-        .filter(i => i.visible !== false)
-        .map(i => `<a class="clay-btn ${i.btnClass || ''}" href="${sanitizeUrl(i.href, '#')}">${i.icon || '🏝️'} ${i.num} ${i.short}</a>`);
+      const visibleIslands = appState.islands.filter(i => i.visible !== false);
+      const row1 = visibleIslands.slice(0, 3).map(i =>
+        `<a class="clay-btn ${i.btnClass || ''}" href="${sanitizeUrl(i.href, '#')}">${i.icon || '🏝️'} ${i.num} ${i.short}</a>`
+      ).join('');
+      const row2 = visibleIslands.slice(3, 6).map(i =>
+        `<a class="clay-btn ${i.btnClass || ''}" href="${sanitizeUrl(i.href, '#')}">${i.icon || '🏝️'} ${i.num} ${i.short}</a>`
+      ).join('');
+      const extraIslands = visibleIslands.slice(6).map(i =>
+        `<a class="clay-btn ${i.btnClass || ''}" href="${sanitizeUrl(i.href, '#')}">${i.icon || '🏝️'} ${i.num} ${i.short}</a>`
+      ).join('');
       const customBtns = (appState.customButtons || [])
         .filter(b => b.visible !== false)
         .map(b => {
           const url = sanitizeUrl(b.href, '#');
           const ext = /^https?:\/\//i.test(url) ? ' target="_blank" rel="noopener noreferrer"' : '';
           return `<a class="clay-btn ${b.btnClass || ''}" href="${url}"${ext}>${b.icon || '✨'} ${b.num ? b.num + ' ' : ''}${b.short}</a>`;
-        });
-      dock.innerHTML = [...islandBtns, ...customBtns].join('');
+        }).join('');
+      const extraHtml = (extraIslands || customBtns) ? `<div class="hub-custom-row">${extraIslands}${customBtns}</div>` : '';
+      dock.innerHTML = `<div class="hub-dock-row">${row1}</div><div class="hub-dock-row">${row2}</div>${extraHtml}`;
     }
     function showToast(msg) {
       const box = document.getElementById('toast-container');
@@ -449,27 +486,22 @@
         if (item.id === 'garden') {
           const soilTop = new THREE.Mesh(new THREE.CylinderGeometry(3.35, 3.15, 0.85, 24), clayMat(baseColor, 0.88)); soilTop.receiveShadow = true; sub.add(soilTop);
           const dirt = new THREE.Mesh(new THREE.CylinderGeometry(3.08, 1.35, 2.35, 20), clayMat('#9b6d49', 0.92)); dirt.position.y = -1.55; sub.add(dirt);
-          // Detailed garden: soil beds, carrots, broccoli, tomatoes, fence, tree
           const bedMat = clayMat('#8c5f3d', 0.92);
           [-0.95, 0.95].forEach(bx => {
             const bed = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.24, 2.1), bedMat); bed.position.set(bx, 0.48, 0.25); bed.receiveShadow = true; sub.add(bed);
           });
-          // Carrots
           [-1.3, -0.95, -0.6].forEach(cx => {
             const cBody = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.42, 10), clayMat('#ee8d42', 0.78)); cBody.rotation.x = Math.PI; cBody.position.set(cx, 0.64, 0.6); sub.add(cBody);
             const cTop = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), clayMat('#66aa58', 0.84)); cTop.position.set(cx, 0.88, 0.6); sub.add(cTop);
           });
-          // Tomatoes
           [-1.25, -0.7].forEach(tx => {
             const bush = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), clayMat('#5b9a52', 0.86)); bush.position.set(tx, 0.76, -0.15); sub.add(bush);
             const tom = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), clayMat('#e65c53', 0.68)); tom.position.set(tx + 0.14, 0.86, 0.05); sub.add(tom);
           });
-          // Broccoli
           [0.65, 1.25].forEach(bx => {
             const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.34, 10), clayMat('#8dbd73', 0.84)); stem.position.set(bx, 0.74, 0.5); sub.add(stem);
             const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), clayMat('#54994f', 0.84)); head.position.set(bx, 0.98, 0.5); sub.add(head);
           });
-          // Fence posts
           for (let i = -3; i <= 3; i++) {
             const a = Math.PI * 1.1 + (i + 3) * (Math.PI * 0.8 / 6);
             const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.62, 0.14), clayMat('#e9cfa8', 0.86));
@@ -495,7 +527,6 @@
             const earR = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.22, 4), cm); earR.position.set(c.x + 0.15, c.y + 0.56, c.z + 0.14); earR.rotation.z = -0.25; sub.add(earR);
           });
         } else if (item.id === 'checkins') {
-          // Detailed stamp board with frame, grid, star stamps & mini tree
           const frame = new THREE.Mesh(new THREE.BoxGeometry(3.3, 2.3, 0.28), clayMat('#e8a3be', 0.78)); frame.position.set(-0.2, 1.55, -0.35); frame.castShadow = true; sub.add(frame);
           const face = new THREE.Mesh(new THREE.BoxGeometry(2.9, 1.9, 0.14), clayMat('#fff6ec', 0.85)); face.position.set(-0.2, 1.55, -0.2); sub.add(face);
           const stampColors = ['#f6cf6b', '#f4a4c5', '#9ce0b9', '#9fd0f7', '#f6cf6b', '#cbb7f0'];
@@ -510,7 +541,6 @@
           const topStar = new THREE.Mesh(new THREE.OctahedronGeometry(0.32), clayMat('#f6cf6b', 0.65)); topStar.position.set(-0.2, 2.9, -0.3); sub.add(topStar);
           sub.add(createLollipopTree(1.8, 0.42, 0.45, 0.72, '#92c284'));
         } else if (item.id === 'rewards') {
-          // Detailed gift house with pitched roof, ribbon bow, arched door, windows & gift boxes
           const house = new THREE.Mesh(new THREE.BoxGeometry(2.7, 1.95, 2.1), clayMat('#f7e6d4', 0.82)); house.position.set(0, 1.38, -0.25); house.castShadow = true; sub.add(house);
           const roof = new THREE.Mesh(new THREE.ConeGeometry(2.25, 1.35, 4), clayMat('#f39db2', 0.76)); roof.rotation.y = Math.PI / 4; roof.position.set(0, 3.0, -0.25); roof.castShadow = true; sub.add(roof);
           const roofBow = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.08, 8, 14), clayMat('#f6cf6b', 0.7)); roofBow.position.set(0, 3.72, -0.25); roofBow.rotation.x = Math.PI / 2; sub.add(roofBow);
@@ -521,7 +551,6 @@
           sub.add(createGiftBox(-1.15, 0.42, 1.25, 0.56, '#f6cf6b', '#f39db2'));
           sub.add(createGiftBox(1.1, 0.42, 1.2, 0.46, '#9fd0f7', '#ffffff'));
         } else if (item.id === 'puzzles') {
-          // Detailed puzzle easel with wooden legs, colorful 2x2 puzzle canvas & scattered tiles
           const legMat = clayMat('#c0926c', 0.88);
           const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 2.5, 10), legMat); legL.position.set(-0.7, 1.2, -0.65); legL.rotation.z = -0.18; sub.add(legL);
           const legR = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 2.5, 10), legMat); legR.position.set(0.9, 1.2, -0.65); legR.rotation.z = 0.18; sub.add(legR);
@@ -536,9 +565,30 @@
               sub.add(tile);
             }
           }
-          // Scattered puzzle blocks on the pad
           const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.18, 0.55), clayMat('#f4a4c5', 0.75)); b1.position.set(-1.1, 0.52, 1.1); b1.rotation.y = 0.3; sub.add(b1);
           const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.18, 0.5), clayMat('#9ce0b9', 0.75)); b2.position.set(1.15, 0.52, 1.0); b2.rotation.y = -0.4; sub.add(b2);
+        } else if (item.id === 'tarot') {
+          // 06 運勢魔法屋：粉彩拱門＋迷你塔羅牌立架＋水晶球＋襪子貓剪影
+          const archMat = clayMat('#cbb7f0', 0.78);
+          const pillarL = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 2.2, 14), archMat); pillarL.position.set(-1.15, 1.45, -0.35); pillarL.castShadow = true; sub.add(pillarL);
+          const pillarR = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 2.2, 14), archMat); pillarR.position.set(1.15, 1.45, -0.35); pillarR.castShadow = true; sub.add(pillarR);
+          const archTop = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.18, 12, 24, Math.PI), archMat); archTop.position.set(0, 2.55, -0.35); archTop.castShadow = true; sub.add(archTop);
+          const starTop = new THREE.Mesh(new THREE.OctahedronGeometry(0.34), clayMat('#f6cf6b', 0.62)); starTop.position.set(0, 3.92, -0.35); sub.add(starTop);
+          // 3 mini tarot cards standing inside the arch
+          [{ x: -0.62, rot: 0.12, c: '#f4a4c5' }, { x: 0, rot: 0, c: '#fff4cf' }, { x: 0.62, rot: -0.12, c: '#d3ecff' }].forEach(cd => {
+            const card = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.78, 0.08), clayMat(cd.c, 0.75));
+            card.position.set(cd.x, 1.52, -0.32); card.rotation.z = cd.rot; card.castShadow = true; sub.add(card);
+          });
+          // Crystal ball on pedestal in front
+          const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.48, 0.26, 16), clayMat('#e8c9a8', 0.85)); ped.position.set(0, 0.54, 0.95); sub.add(ped);
+          const orb = new THREE.Mesh(new THREE.SphereGeometry(0.42, 18, 14), new THREE.MeshStandardMaterial({ color: 0xe6dcff, roughness: 0.22, metalness: 0.1 }));
+          orb.position.set(0, 1.05, 0.95); orb.castShadow = true; sub.add(orb);
+          // Socks (tuxedo cat) sitting beside crystal ball
+          const catMat = clayMat('#26242b', 0.76);
+          const cBody = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 10), catMat); cBody.position.set(-1.15, 0.68, 0.95); sub.add(cBody);
+          const cHead = new THREE.Mesh(new THREE.SphereGeometry(0.23, 12, 10), catMat); cHead.position.set(-1.15, 1.02, 1.02); sub.add(cHead);
+          const earL = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.2, 4), catMat); earL.position.set(-1.28, 1.24, 1.02); earL.rotation.z = 0.25; sub.add(earL);
+          const earR = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.2, 4), catMat); earR.position.set(-1.02, 1.24, 1.02); earR.rotation.z = -0.25; sub.add(earR);
         }
 
         sub.traverse(obj => { obj.userData.islandId = item.id; obj.userData.label = displayLabel; obj.userData.href = item.href; });
@@ -560,14 +610,14 @@
     function initHubScene() {
       const wrap = document.getElementById('hub-canvas-wrap');
       const w = wrap.clientWidth || window.innerWidth, h = wrap.clientHeight || 560;
-      hubScene = new THREE.Scene(); hubScene.background = new THREE.Color('#f4e8da'); hubScene.fog = new THREE.Fog('#f4e8da', 36, 86);
-      hubCamera = new THREE.PerspectiveCamera(40, w / h, 0.1, 180); hubCamera.position.set(0, 14, 34);
+      hubScene = new THREE.Scene(); hubScene.background = new THREE.Color('#f4e8da'); hubScene.fog = new THREE.Fog('#f4e8da', 38, 92);
+      hubCamera = new THREE.PerspectiveCamera(42, w / h, 0.1, 180); hubCamera.position.set(0, 16, 36);
       hubRenderer = new THREE.WebGLRenderer({ antialias: true }); hubRenderer.setSize(w, h);
       hubRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); hubRenderer.shadowMap.enabled = true;
       hubRenderer.toneMapping = THREE.ACESFilmicToneMapping; hubRenderer.toneMappingExposure = appState.exposure;
       wrap.innerHTML = ''; wrap.appendChild(hubRenderer.domElement);
       hubControls = new THREE.OrbitControls(hubCamera, hubRenderer.domElement);
-      hubControls.enableDamping = true; hubControls.dampingFactor = 0.06; hubControls.minDistance = 12; hubControls.maxDistance = 54; hubControls.maxPolarAngle = Math.PI * 0.48;
+      hubControls.enableDamping = true; hubControls.dampingFactor = 0.06; hubControls.minDistance = 12; hubControls.maxDistance = 58; hubControls.maxPolarAngle = Math.PI * 0.48;
       createWarmLights(hubScene); rebuildHubWorld();
       const dom = hubRenderer.domElement;
       dom.addEventListener('pointermove', onHubPointerMove);
@@ -579,7 +629,7 @@
       hubWorld = createIslandWorld(appState, false); hubScene.add(hubWorld.group);
       if (hubRenderer) hubRenderer.toneMappingExposure = appState.exposure;
     }
-    function resetHubCamera() { if (!hubCamera || !hubControls) return; hubCamera.position.set(0, 18, 32); hubControls.target.set(0, 0, 1); hubControls.update(); }
+    function resetHubCamera() { if (!hubCamera || !hubControls) return; hubCamera.position.set(0, 18, 36); hubControls.target.set(0, 0, -0.5); hubControls.update(); }
     function onHubPointerMove(e) {
       if (!hubWorld) return;
       const rect = e.target.getBoundingClientRect();
@@ -627,8 +677,8 @@
     function initAdminScene() {
       const wrap = document.getElementById('admin-mini-canvas-wrap');
       const w = wrap.clientWidth || 640, h = wrap.clientHeight || 460;
-      adminScene = new THREE.Scene(); adminScene.background = new THREE.Color('#f4e8da'); adminScene.fog = new THREE.Fog('#f4e8da', 36, 86);
-      adminCamera = new THREE.PerspectiveCamera(40, w / h, 0.1, 180); adminCamera.position.set(0, 14, 34);
+      adminScene = new THREE.Scene(); adminScene.background = new THREE.Color('#f4e8da'); adminScene.fog = new THREE.Fog('#f4e8da', 38, 92);
+      adminCamera = new THREE.PerspectiveCamera(42, w / h, 0.1, 180); adminCamera.position.set(0, 16, 36);
       adminRenderer = new THREE.WebGLRenderer({ antialias: true }); adminRenderer.setSize(w, h);
       adminRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); adminRenderer.shadowMap.enabled = true;
       adminRenderer.toneMapping = THREE.ACESFilmicToneMapping; adminRenderer.toneMappingExposure = draftLayout.exposure;
@@ -645,7 +695,7 @@
       adminRenderer.toneMappingExposure = draftLayout.exposure;
       document.getElementById('admin-exposure-badge').textContent = `曝光: ${draftLayout.exposure.toFixed(2)}`;
     }
-    function setAdminCameraPreset(p) { if (!adminCamera || !adminControls) return; adminCamera.position.set(0, p==='overview'?38:18, p==='overview'?12:32); adminControls.target.set(0,0,1); adminControls.update(); }
+    function setAdminCameraPreset(p) { if (!adminCamera || !adminControls) return; adminCamera.position.set(0, p==='overview'?40:18, p==='overview'?12:36); adminControls.target.set(0,0,-0.5); adminControls.update(); }
     function toggleAdminGrid() { adminGridVisible = !adminGridVisible; if (adminGridHelper) adminGridHelper.visible = adminGridVisible; document.getElementById('btn-grid-toggle').textContent = `格線: ${adminGridVisible?'開':'關'}`; }
     function toggleMobileFrame() { adminMobileFrame = !adminMobileFrame; document.getElementById('admin-preview-pane').classList.toggle('mobile-frame-active', adminMobileFrame); document.getElementById('btn-mobile-frame').textContent = `375px 手機框: ${adminMobileFrame?'開':'關'}`; setTimeout(resizeAllScenes, 80); }
     function resizeAllScenes() {
@@ -748,7 +798,7 @@
             </div>
           </div>
           <div class="clay-tile flex flex-col gap-1.5">
-            <div class="font-black text-xs text-[#755f8c]">3D 子島清單（01–05，可改名同步按鈕）</div>
+            <div class="font-black text-xs text-[#755f8c]">3D 子島清單（01–06，可改名同步按鈕）</div>
             ${draftLayout.islands.map(i=>`<div class="flex items-center justify-between gap-1 text-xs rounded-xl px-2 py-1 ${i.id===selectedIslandId?'bg-purple-100':'bg-white/70'}"><button class="font-bold text-left flex-1" onclick="selectedIslandId='${i.id}';renderAdminTabBody()">${i.num} ${i.short}</button><button class="clay-btn nudge-btn" onclick="toggleIslandVisibility('${i.id}')">${i.visible!==false?'開':'關'}</button></div>`).join('')}
           </div>
           <div class="clay-tile flex flex-col gap-2 text-xs font-bold">
@@ -772,7 +822,7 @@
             <input id="cb-href" class="px-2 py-1 rounded-xl border text-xs" placeholder="網址（例：story.html 或 https://...）" />
             <div class="flex gap-1.5">
               <select id="cb-color" class="flex-1 px-2 py-1 rounded-xl border text-xs bg-white">
-                <option value="">奶油白</option><option value="pink">粉紅</option><option value="mint">薄荷綠</option><option value="sky">晴空藍</option><option value="gold">奶油黃</option>
+                <option value="">奶油白</option><option value="pink">粉紅</option><option value="mint">薄荷綠</option><option value="sky">晴空藍</option><option value="gold">奶油黃</option><option value="lavender">薰衣草紫</option>
               </select>
               <button class="clay-btn sky" onclick="addCustomButton()">加入清單</button>
             </div>
