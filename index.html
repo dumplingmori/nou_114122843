@@ -79,7 +79,9 @@
       background: linear-gradient(165deg, #f5ece1 0%, #f3e4d7 55%, #f0dfd1 100%);
     }
     #hub-canvas-wrap { width: 100%; height: 100%; }
-    #hub-labels-layer { position: absolute; inset: 0; pointer-events: none; z-index: 15; overflow: hidden; }
+    #hub-labels-layer, #admin-labels-layer {
+      position: absolute; inset: 0; pointer-events: none; z-index: 15; overflow: hidden;
+    }
     .island-pill-label {
       position: absolute; transform: translate(-50%, -100%);
       display: inline-flex; align-items: center; gap: 5px;
@@ -90,6 +92,9 @@
       transition: transform 0.15s ease;
     }
     .island-pill-label:hover { transform: translate(-50%, -112%) scale(1.06); }
+    .island-pill-label.is-selected {
+      outline: 2.5px solid #7f57c2; background: #fff7ff;
+    }
     .island-pill-num {
       display: inline-flex; align-items: center; justify-content: center;
       width: 22px; height: 22px; border-radius: 999px;
@@ -196,12 +201,15 @@
     </div>
     <div class="admin-shell">
       <section id="admin-preview-pane" class="admin-preview-pane">
-        <div id="admin-mini-canvas-wrap" class="warm-grade-overlay"></div>
+        <div id="admin-mini-canvas-wrap" class="warm-grade-overlay">
+          <div id="admin-labels-layer"></div>
+        </div>
         <div class="flex flex-wrap items-center justify-between gap-2 px-1">
           <div class="flex flex-wrap items-center gap-1.5">
             <button class="clay-btn" onclick="setAdminCameraPreset('default')">視角: 預設</button>
             <button class="clay-btn" onclick="setAdminCameraPreset('overview')">視角: 俯瞰</button>
             <button class="clay-btn" id="btn-grid-toggle" onclick="toggleAdminGrid()">格線: 開</button>
+            <button class="clay-btn" id="btn-snap-toggle" onclick="toggleGridSnap()">吸附: 開</button>
             <button class="clay-btn" id="btn-mobile-frame" onclick="toggleMobileFrame()">375px 手機框: 關</button>
           </div>
           <span class="mini-badge" id="admin-exposure-badge">曝光: 0.66</span>
@@ -313,7 +321,7 @@
 
     function cloneDraftLayout() {
       return {
-        exposure: appState.exposure, rainbowBridges: appState.rainbowBridges, gridSnap: appState.gridSnap,
+        exposure: appState.exposure, rainbowBridges: appState.rainbowBridges, gridSnap: appState.gridSnap !== false,
         castleUrl: appState.castleUrl,
         banner: { ...appState.banner },
         islands: appState.islands.map(i => ({ ...i, labelOffset: { ...i.labelOffset } })),
@@ -568,22 +576,18 @@
           const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.18, 0.55), clayMat('#f4a4c5', 0.75)); b1.position.set(-1.1, 0.52, 1.1); b1.rotation.y = 0.3; sub.add(b1);
           const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.18, 0.5), clayMat('#9ce0b9', 0.75)); b2.position.set(1.15, 0.52, 1.0); b2.rotation.y = -0.4; sub.add(b2);
         } else if (item.id === 'tarot') {
-          // 06 運勢魔法屋：粉彩拱門＋迷你塔羅牌立架＋水晶球＋襪子貓剪影
           const archMat = clayMat('#cbb7f0', 0.78);
           const pillarL = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 2.2, 14), archMat); pillarL.position.set(-1.15, 1.45, -0.35); pillarL.castShadow = true; sub.add(pillarL);
           const pillarR = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 2.2, 14), archMat); pillarR.position.set(1.15, 1.45, -0.35); pillarR.castShadow = true; sub.add(pillarR);
           const archTop = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.18, 12, 24, Math.PI), archMat); archTop.position.set(0, 2.55, -0.35); archTop.castShadow = true; sub.add(archTop);
           const starTop = new THREE.Mesh(new THREE.OctahedronGeometry(0.34), clayMat('#f6cf6b', 0.62)); starTop.position.set(0, 3.92, -0.35); sub.add(starTop);
-          // 3 mini tarot cards standing inside the arch
           [{ x: -0.62, rot: 0.12, c: '#f4a4c5' }, { x: 0, rot: 0, c: '#fff4cf' }, { x: 0.62, rot: -0.12, c: '#d3ecff' }].forEach(cd => {
             const card = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.78, 0.08), clayMat(cd.c, 0.75));
             card.position.set(cd.x, 1.52, -0.32); card.rotation.z = cd.rot; card.castShadow = true; sub.add(card);
           });
-          // Crystal ball on pedestal in front
           const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.48, 0.26, 16), clayMat('#e8c9a8', 0.85)); ped.position.set(0, 0.54, 0.95); sub.add(ped);
           const orb = new THREE.Mesh(new THREE.SphereGeometry(0.42, 18, 14), new THREE.MeshStandardMaterial({ color: 0xe6dcff, roughness: 0.22, metalness: 0.1 }));
           orb.position.set(0, 1.05, 0.95); orb.castShadow = true; sub.add(orb);
-          // Socks (tuxedo cat) sitting beside crystal ball
           const catMat = clayMat('#26242b', 0.76);
           const cBody = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 10), catMat); cBody.position.set(-1.15, 0.68, 0.95); sub.add(cBody);
           const cHead = new THREE.Mesh(new THREE.SphereGeometry(0.23, 12, 10), catMat); cHead.position.set(-1.15, 1.02, 1.02); sub.add(cHead);
@@ -682,7 +686,8 @@
       adminRenderer = new THREE.WebGLRenderer({ antialias: true }); adminRenderer.setSize(w, h);
       adminRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); adminRenderer.shadowMap.enabled = true;
       adminRenderer.toneMapping = THREE.ACESFilmicToneMapping; adminRenderer.toneMappingExposure = draftLayout.exposure;
-      wrap.innerHTML = ''; wrap.appendChild(adminRenderer.domElement);
+      Array.from(wrap.children).forEach(ch => { if (ch.id !== 'admin-labels-layer') wrap.removeChild(ch); });
+      wrap.insertBefore(adminRenderer.domElement, document.getElementById('admin-labels-layer'));
       adminControls = new THREE.OrbitControls(adminCamera, adminRenderer.domElement); adminControls.enableDamping = true; adminControls.maxPolarAngle = Math.PI * 0.48;
       createWarmLights(adminScene);
       adminGridHelper = new THREE.GridHelper(36, 18, 0xc99c7c, 0xdcc0a6); adminGridHelper.position.y = -0.6; adminGridHelper.visible = adminGridVisible;
@@ -694,9 +699,40 @@
       adminWorld = createIslandWorld(draftLayout, true); adminScene.add(adminWorld.group);
       adminRenderer.toneMappingExposure = draftLayout.exposure;
       document.getElementById('admin-exposure-badge').textContent = `曝光: ${draftLayout.exposure.toFixed(2)}`;
+      syncSnapButton();
+      updateAdminFloatingLabels();
+    }
+    function updateAdminFloatingLabels() {
+      const layer = document.getElementById('admin-labels-layer');
+      if (!layer || !adminWorld || !adminCamera || !adminRenderer) return;
+      const w = adminRenderer.domElement.clientWidth, h = adminRenderer.domElement.clientHeight;
+      if (w <= 0 || h <= 0) return;
+      layer.innerHTML = draftLayout.islands.filter(i => i.visible !== false).map(item => {
+        const mesh = adminWorld.islandMeshes[item.id]; if (!mesh) return '';
+        const off = item.labelOffset || { x: 0, y: 0, z: 0 };
+        const pos = mesh.position.clone().add(new THREE.Vector3(off.x, 3.65 * item.scale + off.y, off.z)).project(adminCamera);
+        if (pos.z > 1) return '';
+        const selectedClass = item.id === selectedIslandId ? ' is-selected' : '';
+        return `<button type="button" class="island-pill-label${selectedClass}" style="left:${(pos.x*0.5+0.5)*w}px;top:${(-pos.y*0.5+0.5)*h}px" onclick="selectAdminIsland('${item.id}')"><span class="island-pill-num">${item.num}</span>${item.short}</button>`;
+      }).join('');
+    }
+    function selectAdminIsland(id) {
+      selectedIslandId = id;
+      renderAdminTabBody();
+      updateAdminFloatingLabels();
     }
     function setAdminCameraPreset(p) { if (!adminCamera || !adminControls) return; adminCamera.position.set(0, p==='overview'?40:18, p==='overview'?12:36); adminControls.target.set(0,0,-0.5); adminControls.update(); }
     function toggleAdminGrid() { adminGridVisible = !adminGridVisible; if (adminGridHelper) adminGridHelper.visible = adminGridVisible; document.getElementById('btn-grid-toggle').textContent = `格線: ${adminGridVisible?'開':'關'}`; }
+    function syncSnapButton() {
+      const btn = document.getElementById('btn-snap-toggle');
+      if (btn) btn.textContent = `吸附: ${draftLayout.gridSnap !== false ? '開' : '關'}`;
+    }
+    function toggleGridSnap() {
+      pushUndo();
+      draftLayout.gridSnap = draftLayout.gridSnap === false;
+      syncSnapButton();
+      showToast(`格線吸附已${draftLayout.gridSnap ? '開啟' : '關閉'}`);
+    }
     function toggleMobileFrame() { adminMobileFrame = !adminMobileFrame; document.getElementById('admin-preview-pane').classList.toggle('mobile-frame-active', adminMobileFrame); document.getElementById('btn-mobile-frame').textContent = `375px 手機框: ${adminMobileFrame?'開':'關'}`; setTimeout(resizeAllScenes, 80); }
     function resizeAllScenes() {
       if (hubRenderer && hubCamera) { const w=document.getElementById('hub-canvas-wrap'); if(w.clientWidth>0&&w.clientHeight>0){hubCamera.aspect=w.clientWidth/w.clientHeight;hubCamera.updateProjectionMatrix();hubRenderer.setSize(w.clientWidth,w.clientHeight);} }
@@ -717,6 +753,27 @@
     function resetLightingExposure() { pushUndo(); draftLayout.exposure=0.66; appState.exposure=0.66; saveState(); if(hubRenderer)hubRenderer.toneMappingExposure=0.66; rebuildAdminWorld(); if(adminTab==='layout')renderAdminTabBody(); showToast('已重置曝光為 0.66'); }
     function nudgeBanner(axis, delta) { pushUndo(); draftLayout.banner[axis]=Number((draftLayout.banner[axis]+delta).toFixed(2)); rebuildAdminWorld(); renderAdminTabBody(); }
     function resetBanner() { pushUndo(); draftLayout.banner={...DEFAULT_BANNER}; rebuildAdminWorld(); renderAdminTabBody(); }
+    function snapCoord(val) {
+      return draftLayout.gridSnap !== false ? Math.round(val * 2) / 2 : val;
+    }
+    function nudgeIslandPos(axis, delta) {
+      pushUndo();
+      const t = draftLayout.islands.find(i => i.id === selectedIslandId);
+      if (!t) return;
+      const next = Number((t[axis] + delta).toFixed(2));
+      t[axis] = snapCoord(next);
+      rebuildAdminWorld();
+      renderAdminTabBody();
+    }
+    function resetIslandPos() {
+      pushUndo();
+      const def = ISLAND_DEFS.find(d => d.id === selectedIslandId);
+      const t = draftLayout.islands.find(i => i.id === selectedIslandId);
+      if (!def || !t) return;
+      t.x = def.x; t.y = def.y; t.z = def.z;
+      rebuildAdminWorld();
+      renderAdminTabBody();
+    }
     function nudgeSubLabel(axis, delta) { pushUndo(); const t=draftLayout.islands.find(i=>i.id===selectedIslandId); if(!t)return; t.labelOffset=t.labelOffset||{x:0,y:0,z:0}; t.labelOffset[axis]=Number((t.labelOffset[axis]+delta).toFixed(2)); rebuildAdminWorld(); renderAdminTabBody(); }
     function addCustomButton() {
       const name = document.getElementById('cb-name').value.trim();
@@ -746,7 +803,7 @@
       showToast('PIN 碼已更新！（管理中心與禮物屋同步）');
     }
     function applyDraftToLive() {
-      appState.exposure=draftLayout.exposure; appState.rainbowBridges=draftLayout.rainbowBridges; appState.gridSnap=draftLayout.gridSnap;
+      appState.exposure=draftLayout.exposure; appState.rainbowBridges=draftLayout.rainbowBridges; appState.gridSnap=draftLayout.gridSnap !== false;
       appState.castleUrl=sanitizeUrl(draftLayout.castleUrl, 'index.html');
       appState.banner={...draftLayout.banner};
       appState.islands=draftLayout.islands.map(i=>({...i, label:`${i.num} ${i.short}`, labelOffset:{...i.labelOffset}}));
@@ -799,11 +856,21 @@
           </div>
           <div class="clay-tile flex flex-col gap-1.5">
             <div class="font-black text-xs text-[#755f8c]">3D 子島清單（01–06，可改名同步按鈕）</div>
-            ${draftLayout.islands.map(i=>`<div class="flex items-center justify-between gap-1 text-xs rounded-xl px-2 py-1 ${i.id===selectedIslandId?'bg-purple-100':'bg-white/70'}"><button class="font-bold text-left flex-1" onclick="selectedIslandId='${i.id}';renderAdminTabBody()">${i.num} ${i.short}</button><button class="clay-btn nudge-btn" onclick="toggleIslandVisibility('${i.id}')">${i.visible!==false?'開':'關'}</button></div>`).join('')}
+            ${draftLayout.islands.map(i=>`<div class="flex items-center justify-between gap-1 text-xs rounded-xl px-2 py-1 ${i.id===selectedIslandId?'bg-purple-100':'bg-white/70'}"><button class="font-bold text-left flex-1" onclick="selectAdminIsland('${i.id}')">${i.num} ${i.short}</button><button class="clay-btn nudge-btn" onclick="toggleIslandVisibility('${i.id}')">${i.visible!==false?'開':'關'}</button></div>`).join('')}
           </div>
           <div class="clay-tile flex flex-col gap-2 text-xs font-bold">
-            <div class="font-black text-sm">編輯 ${cur.num} 名稱與標籤微調</div>
-            <input value="${cur.short}" class="px-2 py-1 rounded-xl border text-xs" oninput="const t=draftLayout.islands.find(i=>i.id===selectedIslandId);if(t){t.short=this.value;t.label=t.num+' '+this.value;}" placeholder="子島名稱" />
+            <div class="flex justify-between items-center"><span class="font-black text-sm">編輯 ${cur.num} 名稱與座標微調</span><button class="clay-btn nudge-btn" onclick="resetIslandPos()">重置座標</button></div>
+            <input value="${cur.short}" class="px-2 py-1 rounded-xl border text-xs" oninput="const t=draftLayout.islands.find(i=>i.id===selectedIslandId);if(t){t.short=this.value;t.label=t.num+' '+this.value;updateAdminFloatingLabels();}" placeholder="子島名稱" />
+            <div class="flex justify-between text-[11px] text-[#755f8c]"><span>座標 (X, Y, Z)</span><span>${cur.x.toFixed(1)}, ${cur.y.toFixed(1)}, ${cur.z.toFixed(1)}</span></div>
+            <div class="grid grid-cols-3 gap-1">
+              <button class="clay-btn nudge-btn" onclick="nudgeIslandPos('x',-0.5)">← 左</button>
+              <button class="clay-btn nudge-btn" onclick="nudgeIslandPos('y',0.5)">↑ 上</button>
+              <button class="clay-btn nudge-btn" onclick="nudgeIslandPos('x',0.5)">→ 右</button>
+              <button class="clay-btn nudge-btn" onclick="nudgeIslandPos('z',-0.5)">↙ 後</button>
+              <button class="clay-btn nudge-btn" onclick="nudgeIslandPos('y',-0.5)">↓ 下</button>
+              <button class="clay-btn nudge-btn" onclick="nudgeIslandPos('z',0.5)">↗ 前</button>
+            </div>
+            <div class="text-[11px] text-[#755f8c]">標籤微調</div>
             <div class="grid grid-cols-3 gap-1">
               <button class="clay-btn nudge-btn" onclick="nudgeSubLabel('x',-0.4)">← 左</button>
               <button class="clay-btn nudge-btn" onclick="nudgeSubLabel('y',0.3)">↑ 上</button>
@@ -853,7 +920,7 @@
         hubControls.update(); hubRenderer.render(hubScene, hubCamera); updateFloatingLabels();
       }
       if (adminRenderer && adminScene && adminCamera && document.getElementById('admin-overlay').style.display==='flex') {
-        adminControls.update(); adminRenderer.render(adminScene, adminCamera);
+        adminControls.update(); adminRenderer.render(adminScene, adminCamera); updateAdminFloatingLabels();
       }
     }
     window.addEventListener('load', () => { refreshHubBadges(); renderHubDock(); initHubScene(); animate(); });
